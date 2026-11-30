@@ -84,7 +84,7 @@ check; the database rules themselves still allow deletes).
 ## What It Does
 
 - **Properties home**: every property as a card, with **Open / Closed / Cancelled** tabs and a search across addresses, CRM links and answers. Each card shows its status, how many questions are checked, when it was last updated and by whom, and an Open In CRM button.
-- **The first-call checklist**: Mortgage Questions, Pictures, Emergency Contact Info, HOA Questions, SFHs, Land, Income Producing Properties and Mobile Homes, each with a check and an answer box per question.
+- **The first-call checklist**: Mortgage Questions, Pictures & Seller Habits, Emergency Contact Info, HOA Questions, SFHs, Land, Income Producing Properties and Mobile Homes, each with a check and an answer box per question.
 - **Live for the whole team**: changes appear on every open screen as they're typed, and each answer is saved on its own, so two people can work on the same property without overwriting each other. Failed saves show **Not Saved** and retry.
 - **Status**: every property starts Open. Mark Closed or Cancelled to make it view-only; Reopen brings it back. Each change is logged with who and when (Activity).
 - **Print / PDF**: every answer in full, with the property details at the top.
@@ -110,10 +110,10 @@ Vercel deploys `main` to tc.totalchb.com.
 
 Firestore, project `tc-1st-call-checklist`, under `artifacts/tchb-checklist-live/public/data/`:
 
-- `checklists/{id}`: the ID is the address, `encodeURIComponent(address)` with `.` as `%2E`. Fields: `address`, `crmLink`, `checks.chk_0`–`chk_78` (true/false), `answers.ans_0`–`ans_80` (text), `updatedAt` (ISO text). Added in v2 (optional): `updatedBy`, `status` (`open`/`closed`/`cancelled`; missing means open), `statusAt`, `statusBy`, `statusLog[]` (`{status, at, by}`).
+- `checklists/{id}`: the ID is the address, `encodeURIComponent(address)` with `.` as `%2E`. Fields: `address`, `crmLink`, `checks.chk_0`–`chk_78` (true/false), `answers.ans_0`–`ans_80` (text), `updatedAt` (ISO text). Added in v2 (optional): `updatedBy`, `status` (`open`/`closed`/`cancelled`; missing means open), `statusAt`, `statusBy`, `statusLog[]` (`{status, at, by}`), `updatedVia` (Login As User). Added questions (optional keys, missing means empty): `chk_79`/`ans_81` pets and `chk_80`/`ans_82` smoking in the house, shown in Pictures & Seller Habits; new properties are created with them empty.
 - `active_users/{uid}`: `email`, `sessions.{deviceId}.lastActive` (ms) and `.type` (`Mobile`/`Desktop`).
 
-**The `chk_`/`ans_` numbers are positions in the checklist.** Never reorder, insert or remove a question. Add new ones only at the very end. `tests` checks this against the original page.
+**The `chk_`/`ans_` numbers are positions in the checklist.** Never reorder, insert or remove a question. A new question can sit in any section when marked `'added'` in `SECTIONS`: it takes the next free numbers after all the original ones, so no saved answer moves. Added questions count only on Open properties (Closed and Cancelled keep 79). `tests` checks all of this against the original page.
 
 Browser storage: `tchb_device_id`, `tchb_unsaved_draft` (from v1; offered when creating a property), `tchb-checklist-theme`, `tchb-checklist-clock`, `tchb-checklist-team`.
 

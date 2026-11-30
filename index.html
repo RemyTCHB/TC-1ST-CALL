@@ -756,7 +756,7 @@ textarea.ans { display: block; resize: none; overflow: hidden; min-height: 44px;
           <div class="eyebrow-row"><span class="eyebrow">Property Context</span><span id="p-tag"></span></div>
           <h1 id="p-address" class="title"></h1>
           <div id="p-meta" class="meta"></div></div>
-          <div class="stat"><b id="p-stat">0<span class="slash">/</span>79</b><span>Questions Answered</span></div>
+          <div class="stat"><b id="p-stat">0<span class="slash">/</span>81</b><span>Questions Answered</span></div>
         </div>
         <div class="crm-row">
           <label class="field"><span>CRM Lead Link</span>
@@ -835,7 +835,9 @@ import { getFirestore, connectFirestoreEmulator, collection, doc, setDoc, update
 // =============================================================== the checklist (FROZEN: order = saved data keys)
 // Saved records key every question as chk_<n> (its old tick) and every answer box as ans_<n>, numbered in page order exactly as
 // the original app did: each question's own answer box follows it, and the HOI and Taxes boxes (ans_6, ans_7) follow
-// the Monthly Escrow answer. Never reorder, insert or remove a question: add new ones only at the very end.
+// the Monthly Escrow answer. Never reorder, insert or remove a question. A new question may sit in any section when it is
+// marked 'added': added questions take the next free numbers after all the original ones (chk_79/ans_81 onward), in page
+// order, so no saved answer ever moves. Added questions count only on Open properties (Closed and Cancelled keep 79).
 const SECTIONS = [
   { title: 'Mortgage Questions', icon: 'bank', items: [
     ['Mtg Company ?'],
@@ -845,8 +847,10 @@ const SECTIONS = [
     ['What is The Monthly Principal & Interest Payment'],
     ['What is The Monthly Escrow Payments', 0, 'escrow'],
     ['Can They Send A Copy of Mortgage Statement (Y/N)'] ] },
-  { title: 'Pictures', icon: 'camera', items: [
-    ['Sending Photos Any Current Photos From Seller ?'] ] },
+  { title: 'Pictures & Seller Habits', icon: 'camera', items: [
+    ['Sending Photos Any Current Photos From Seller ?'],
+    ['Any Pets? If So, How Many And What Kind?', 0, 'added'],            // chk_79, ans_81
+    ['Does Anyone Smoke In The House?', 0, 'added'] ] },                // chk_80, ans_82
   { title: 'Emergency Contact Info', icon: 'contact', items: [
     ['Who Is The Emergency Contact? Best Phone Number/ Best Way To Communicate With This Person? ( Call Or Text, Etc.)'] ] },
   { title: 'HOA Questions', icon: 'users', items: [
@@ -925,15 +929,19 @@ const SECTIONS = [
     ['Verify Year Built , If Possible ?'],
     ['Single Wide Vs Double Wide?'] ] },
 ];
-// Number the questions exactly as the original page did.
+// Number the questions exactly as the original page did; then the added ones, after all of them.
 let nChk = 0, nAns = 0;
 for (const s of SECTIONS) s.qs = s.items.map(([text, nest = 0, extra]) => {
-  const q = { text, nest, chk: nChk++, ans: nAns++ };
+  const q = { text, nest, added: extra === 'added' };
+  if (q.added) return q;
+  q.chk = nChk++; q.ans = nAns++;
   if (extra === 'escrow') q.escrow = [{ label: 'HOI', ans: nAns++ }, { label: 'Taxes', ans: nAns++ }];
   return q;
 });
-const CHECK_COUNT = nChk, ANSWER_COUNT = nAns;          // 79 and 81
-window.__TC_MAP = SECTIONS.map(s => ({ title: s.title, qs: s.qs.map(q => ({ text: q.text, nest: q.nest, chk: q.chk, ans: q.ans, escrow: q.escrow })) }));
+const ORIGINAL_CHECKS = nChk;                             // 79: what Closed and Cancelled properties count
+for (const s of SECTIONS) s.qs.forEach(q => { if (q.added) { q.chk = nChk++; q.ans = nAns++; } });
+const CHECK_COUNT = nChk, ANSWER_COUNT = nAns;          // 81 and 83 (the original 79 and 81, plus the added ones)
+window.__TC_MAP = SECTIONS.map(s => ({ title: s.title, qs: s.qs.map(q => ({ text: q.text, nest: q.nest, chk: q.chk, ans: q.ans, escrow: q.escrow, added: q.added })) }));
 
 // =============================================================== Firebase
 // Local checks only: on localhost with ?emulator the page talks to the Firebase emulators under a demo project,
@@ -1138,7 +1146,10 @@ const tagHtml = st => `<span class="tag s-${st}">${icon(STATUS[st].icon)}${STATU
 const hasText = (d, n) => !!(d && d.answers && typeof d.answers['ans_' + n] === 'string' && d.answers['ans_' + n].trim());
 const isDone = (d, q) => !!(d && d.checks && d.checks['chk_' + q.chk]) || hasText(d, q.ans) || (q.escrow || []).some(x => hasText(d, x.ans));
 const ALL_QS = SECTIONS.flatMap(s => s.qs);
-const doneCount = d => ALL_QS.filter(q => isDone(d, q)).length;
+// Open properties count every question (81); Closed and Cancelled ones only the original 79, so finished deals keep 100%.
+const counts = (d, q) => !q.added || statusOf(d) === 'open';
+const totalOf = d => ALL_QS.filter(q => counts(d, q)).length;
+const doneCount = d => ALL_QS.filter(q => counts(d, q) && isDone(d, q)).length;
 const updatedLine = d => { const t = tsOf(d && d.updatedAt); if (!t) return '';
   return 'Updated ' + whenShort(t) + (d.updatedBy ? ' by ' + nameOf(d.updatedBy) : '') + (d.updatedVia ? ' (via ' + nameOf(d.updatedVia) + ')' : ''); };
 
@@ -1577,8 +1588,8 @@ $('nav-prev').onclick = () => { const ids = navList(), i = ids.indexOf(openId); 
 $('nav-next').onclick = () => { const ids = navList(), i = ids.indexOf(openId); if (i >= 0 && i < ids.length - 1) goTo(ids[i + 1]); };
 $('nav-jump').onclick = e => {
   const ids = navList();
-  const item = id => { const d = records[id], n = doneCount(d), pct = Math.round(n / CHECK_COUNT * 100);
-    return `<button type="button" data-jump="${esc(id)}"${id === openId ? ' aria-current="true"' : ''}><span class="ring${n === CHECK_COUNT ? ' full' : ''}" style="--p:${pct}" aria-hidden="true"><b>${pct}%</b></span><span class="addr">${esc(d.address)}</span>${tagHtml(statusOf(d))}</button>`; };
+  const item = id => { const d = records[id], n = doneCount(d), tot = totalOf(d), pct = Math.round(n / tot * 100);
+    return `<button type="button" data-jump="${esc(id)}"${id === openId ? ' aria-current="true"' : ''}><span class="ring${n === tot ? ' full' : ''}" style="--p:${pct}" aria-hidden="true"><b>${pct}%</b></span><span class="addr">${esc(d.address)}</span>${tagHtml(statusOf(d))}</button>`; };
   const m = openMenu(e.currentTarget, `<input class="input" type="search" data-jump-q placeholder="Search these ${ids.length} properties" autocomplete="off">
     <div class="jump-list">${ids.map(item).join('') || '<div class="muted">No Properties</div>'}</div>`, 'jump');
   const q = m.querySelector('[data-jump-q]');
@@ -1599,21 +1610,21 @@ function renderHome() {
   const rows = listRows(tab, q);
   const openOnes = all.filter(([, d]) => statusOf(d) === 'open');
   $('st-open').textContent = counts.open; $('st-closed').textContent = counts.closed;
-  const avg = openOnes.length ? Math.round(openOnes.reduce((n, [, d]) => n + doneCount(d), 0) / openOnes.length / CHECK_COUNT * 100) : 0;
+  const avg = openOnes.length ? Math.round(openOnes.reduce((n, [, d]) => n + doneCount(d) / totalOf(d), 0) / openOnes.length * 100) : 0;
   $('st-avg').textContent = avg + '%'; $('st-ring').style.setProperty('--p', avg); $('st-ring').classList.toggle('full', avg === 100);
   const list = $('prop-list');
   if (!rows.length) {
     list.innerHTML = q ? `<div class="empty"><h3>No Matches</h3><p>Nothing in ${STATUS[tab].label} matches “${esc(query.trim())}”.</p></div>`
       : `<div class="empty"><h3>No ${STATUS[tab].label} Properties</h3><p>${tab === 'open' ? 'Press New Property to start a first-call checklist.' : 'Properties marked ' + STATUS[tab].label + ' show here.'}</p></div>`;
   } else list.innerHTML = rows.map(([id, d, hit]) => {
-    const n = doneCount(d), pct = Math.round(n / CHECK_COUNT * 100);
+    const n = doneCount(d), tot = totalOf(d), pct = Math.round(n / tot * 100);
     const snippet = hit.text && !hit.first ? (() => { const a = Math.max(0, hit.at - 40), s = hit.text.slice(a, hit.at + q.length + 60);
       const i = hit.at - a; return `<div class="hit">${esc(hit.label)}: ${a ? '…' : ''}${esc(s.slice(0, i))}<mark>${esc(s.slice(i, i + q.length))}</mark>${esc(s.slice(i + q.length))}${a + s.length < hit.text.length ? '…' : ''}</div>`; })() : '';
     return `<div class="card prop-card s-${statusOf(d)}" role="link" tabindex="0" data-id="${esc(id)}">
-      <div class="ring${n === CHECK_COUNT ? ' full' : ''}" style="--p:${pct}" aria-hidden="true"><b>${pct}%</b></div>
+      <div class="ring${n === tot ? ' full' : ''}" style="--p:${pct}" aria-hidden="true"><b>${pct}%</b></div>
       <div class="grow"><div class="prop-title">${esc(d.address)}</div>
         <div class="tag-row">${tagHtml(statusOf(d))}<span class="meta">${esc(updatedLine(d))}</span></div>
-        <div class="prog-row"><div class="progress${n === CHECK_COUNT ? ' full' : ''}"><i style="width:${pct}%"></i></div><span>${n} of ${CHECK_COUNT} Answered</span></div>${snippet}</div>
+        <div class="prog-row"><div class="progress${n === tot ? ' full' : ''}"><i style="width:${pct}%"></i></div><span>${n} of ${tot} Answered</span></div>${snippet}</div>
       ${isWebLink(d.crmLink) ? `<div class="side"><a class="btn outline sm" href="${esc(d.crmLink.trim())}" target="_blank" rel="noopener" data-crm>${icon('ext', 'sm')}Open In CRM</a></div>` : ''}
     </div>`;
   }).join('');
@@ -1744,13 +1755,14 @@ function updateCounts(raw) {
   const d = withPending(raw);
   ALL_QS.forEach(q => setDone(q.chk, isDone(d, q)));
   const n = doneCount(d);
-  $('p-count').textContent = `${n} of ${CHECK_COUNT} Answered`;
-  $('p-stat').innerHTML = `${n}<span class="slash">/</span>${CHECK_COUNT}`;
-  $('p-progress').querySelector('i').style.width = Math.round(n / CHECK_COUNT * 100) + '%';
-  $('p-progress').classList.toggle('full', n === CHECK_COUNT);
-  SECTIONS.forEach((s, si) => { const c = s.qs.filter(q => isDone(d, q)).length;
-    const el = document.querySelector(`[data-sec-count="${si}"]`); el.textContent = `${c} / ${s.qs.length}`; el.classList.toggle('green', c === s.qs.length);
-    const sec = el.closest('.sec'); sec.classList.toggle('complete', c === s.qs.length); sec.querySelector('.sec-bar > i').style.width = Math.round(c / s.qs.length * 100) + '%'; });
+  const tot = totalOf(d);
+  $('p-count').textContent = `${n} of ${tot} Answered`;
+  $('p-stat').innerHTML = `${n}<span class="slash">/</span>${tot}`;
+  $('p-progress').querySelector('i').style.width = Math.round(n / tot * 100) + '%';
+  $('p-progress').classList.toggle('full', n === tot);
+  SECTIONS.forEach((s, si) => { const qs = s.qs.filter(q => counts(d, q)), c = qs.filter(q => isDone(d, q)).length;
+    const el = document.querySelector(`[data-sec-count="${si}"]`); el.textContent = `${c} / ${qs.length}`; el.classList.toggle('green', c === qs.length);
+    const sec = el.closest('.sec'); sec.classList.toggle('complete', c === qs.length); sec.querySelector('.sec-bar > i').style.width = Math.round(c / qs.length * 100) + '%'; });
 }
 const crmButton = () => { const v = $('crm-link').value, a = $('crm-open'); if (isWebLink(v)) { a.href = v.trim(); a.hidden = false; } else a.hidden = true; };
 $('crm-link').addEventListener('input', e => { if (isLocked()) return; crmButton(); queueField('crmLink', e.target.value, 700); const d = records[openId]; if (d) d.crmLink = e.target.value; });
@@ -1832,7 +1844,7 @@ $('print-btn').onclick = () => {
   $('print-sheet').innerHTML = `<div class="ps-head"><span class="logo-mark"><img src="logo-light.png" alt="Total Cash Home Buyers"></span><h1>TC First Call Checklist</h1></div>
     <dl class="ps-kv"><dt>Property Address</dt><dd>${esc(d.address)}</dd><dt>CRM Lead Link</dt><dd>${esc(d.crmLink || '—')}</dd>
       <dt>Status</dt><dd>${STATUS[st].label}${d.statusBy ? ' (by ' + esc(nameOf(d.statusBy)) + (d.statusAt ? ', ' + esc(whenShort(d.statusAt)) : '') + ')' : ''}</dd>
-      <dt>Answered</dt><dd>${doneCount(d)} of ${CHECK_COUNT}</dd><dt>Last Updated</dt><dd>${esc(updatedLine(d).replace(/^Updated /, '') || '—')}</dd>
+      <dt>Answered</dt><dd>${doneCount(d)} of ${totalOf(d)}</dd><dt>Last Updated</dt><dd>${esc(updatedLine(d).replace(/^Updated /, '') || '—')}</dd>
       <dt>Printed</dt><dd>${esc(whenShort(t))} by ${esc(nameOf(currentUser.email))}</dd></dl>
     ${secs.length ? secs.map(s => `<div class="ps-sec"><h2>${esc(s.title)}</h2>${s.note ? `<div class="ps-note">${esc(s.note)}</div>` : ''}
       ${s.qs.map(q => `<div class="ps-q n${q.nest}"><span class="ps-box${isDone(d, q) ? ' on' : ''}"></span><div><div class="t">${esc(q.text)}</div>
