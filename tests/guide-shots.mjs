@@ -36,7 +36,7 @@ const SAMPLES = [
     { updatedAt: T('2026-11-02T15:42:00Z'), updatedBy: 'jordan.sample@totalchb.com' }),
   rec('88 Demo Oak Ln, Mockville FL 33001', [...Array(41).keys()], { 0: 'Sample Bank' },
     { updatedAt: T('2026-11-02T13:10:00Z'), updatedBy: 'morgan.manager@totalchb.com' }),
-  rec('7 Placeholder Ct, Testburg FL 33002', [...Array(79).keys()], {},
+  rec('7 Placeholder Ct, Testburg FL 33002', [...Array(81).keys()], {},
     { updatedAt: T('2026-10-31T19:05:00Z'), updatedBy: 'alex.tester@totalchb.com' }),
   rec('305 Fictional Ave, Sampleton FL 33003', [0, 1, 2], { 0: 'Demo Credit Union' },
     { updatedAt: T('2026-10-30T14:20:00Z'), updatedBy: 'dee.spo@totalchb.com' }),

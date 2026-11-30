@@ -143,6 +143,18 @@ for (const [who, role] of [['morgan.manager@totalchb.com', 'Manager'], ['lee.lea
   await context.close();
 }
 
+// Pictures & Seller Habits: three questions (the pets and smoking ones are new)
+for (const width of [1280, 390]) {
+  const { context, page } = await open({ width, height: width < 640 ? 844 : 900 });
+  await page.click('.prop-card .prop-title'); await page.waitForSelector('#view-check:not([hidden])');
+  const sec = page.locator('.sec').nth(1); await sec.locator('.sec-head').click();
+  await page.fill('[data-ans="81"]', 'Two dogs, one cat (sample)'); await page.waitForTimeout(300);
+  await sec.scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollBy(0, -120)); await page.waitForTimeout(400);
+  assert.equal(await sec.locator('[data-q]').count(), 3); await noSideways(page, width + ' pictures');
+  await shot(page, `pictures-${width}`); ok(`${width}: Pictures & Seller Habits with 3 questions`);
+  await context.close();
+}
+
 // moving between properties: Previous / Jump To / Next, desktop and phone
 for (const [width, theme] of [[1280, 'light'], [390, 'light'], [360, 'dark']]) {
   const { context, page } = await open({ width, height: width < 640 ? 844 : 900, theme });

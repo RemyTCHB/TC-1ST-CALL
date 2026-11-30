@@ -107,10 +107,19 @@ const rulesNew = readFileSync(join(ROOT, 'firebase/firestore.rules'), 'utf8');
 console.log('\nData contract');
 const newMapRaw = await (async () => { const b = await chromium.launch(); const c = await b.newContext(); const e = []; await guard(c, e);
   const p = await c.newPage(); await p.goto('http://localhost:5173/?emulator'); const m = await p.evaluate(() => window.__TC_MAP); await b.close(); return m; })().catch(e => { throw e; });
-await check('question order, nesting and chk_/ans_ numbers match the original page exactly', () => {
-  const was = originalMap(), now = flatNew(newMapRaw);
+// The only allowed differences: a section renamed (same place, same questions), and questions marked 'added'.
+const RENAMED = { 'Pictures & Seller Habits': 'Pictures' };
+await check('question order, nesting and chk_/ans_ numbers match the original page exactly (added questions aside)', () => {
+  const was = originalMap(), now = flatNew(newMapRaw.map(sec => ({ ...sec, title: RENAMED[sec.title] || sec.title, qs: sec.qs.filter(q => !q.added) })));
   assert.equal(now.filter(x => x.chk !== undefined).length, 79); assert.equal(was.filter(x => x.ans !== undefined).length, 81);
   assert.deepEqual(now, was);
+});
+await check('added questions take the next free numbers after all the original ones (chk_79/ans_81, chk_80/ans_82)', () => {
+  const added = newMapRaw.flatMap(sec => sec.qs.filter(q => q.added).map(q => ({ section: sec.title, text: q.text, chk: q.chk, ans: q.ans })));
+  assert.deepEqual(added, [
+    { section: 'Pictures & Seller Habits', text: 'Any Pets? If So, How Many And What Kind?', chk: 79, ans: 81 },
+    { section: 'Pictures & Seller Habits', text: 'Does Anyone Smoke In The House?', chk: 80, ans: 82 }]);
+  assert.deepEqual(newMapRaw.find(sec => sec.title === 'Pictures & Seller Habits').qs.map(q => q.chk), [7, 79, 80], 'the photos question keeps chk_7');
 });
 
 console.log('\nSecurity rules');
@@ -146,7 +155,7 @@ const lid = safeId(LEGACY_ADDR);
 await check('home lists an existing (old-format) record under Open with its progress', async () => {
   await A.page.waitForSelector(`.prop-card[data-id="${lid}"]`);
   const txt = await A.page.textContent(`.prop-card[data-id="${lid}"]`);
-  assert.match(txt, /100 Test Lane/); assert.match(txt, /4 of 79 Answered/); assert.match(txt, /Open/);
+  assert.match(txt, /100 Test Lane/); assert.match(txt, /4 of 81 Answered/); assert.match(txt, /Open/);
   assert.equal(await A.page.textContent('[data-n="open"]'), '1');
 });
 await check('names come from the hub directory, else from the email', async () => {
@@ -247,7 +256,7 @@ await check('done = the box has text: clearing it makes it open again; an old ti
   await A.page.fill('[data-ans="0"]', 'Example Mortgage Co'); await A.page.fill('[data-ans="2"]', 'B typed this foreclosure note');
   await A.page.click('#p-address');
   await A.page.waitForFunction(() => ['idle', 'saved'].includes(document.getElementById('live-pill').dataset.state), null, { timeout: 8000 });
-  assert.match(await A.page.textContent('#p-count'), /^7 of 79 Answered$/);
+  assert.match(await A.page.textContent('#p-count'), /^7 of 81 Answered$/);
   assert.equal(await A.page.textContent('[data-sec-count="0"]'), '6 / 7');
   const d = await read(lid); assert.deepEqual(d.checks, legacyRecord().checks, 'stored ticks untouched');
 });
@@ -278,6 +287,19 @@ await check('Print / PDF prints every answer in full and leaves out empty sectio
   await A.page.screenshot({ path: join(OUT, 'print-preview.png'), fullPage: true });
   await A.page.emulateMedia({ media: 'screen' });
 });
+let picturesBefore = 0;
+await check('Pictures & Seller Habits: the pets and smoking answers save to ans_81 / ans_82 and count on an Open property', async () => {
+  const sec = A.page.locator('.sec').nth(1);
+  assert.match(await sec.locator('h2').textContent(), /Pictures & Seller Habits/); assert.equal(await sec.locator('[data-q]').count(), 3);
+  if (!(await A.page.isVisible('[data-ans="81"]'))) await sec.locator('.sec-head').click();
+  const before = +(await A.page.textContent('#p-count')).split(' ')[0]; picturesBefore = before;
+  await A.page.fill('[data-ans="81"]', 'Two dogs (sample)'); await A.page.fill('[data-ans="82"]', 'No');
+  await A.page.click('#p-address');
+  await A.page.waitForFunction(() => ['idle', 'saved'].includes(document.getElementById('live-pill').dataset.state), null, { timeout: 8000 });
+  const d = await read(lid); assert.equal(d.answers.ans_81, 'Two dogs (sample)'); assert.equal(d.answers.ans_82, 'No');
+  assert.equal(await A.page.textContent('#p-count'), `${before + 2} of 81 Answered`); assert.equal(await A.page.textContent('[data-sec-count="1"]'), '2 / 3');
+  assert.equal(d.checks.chk_79, undefined, 'no tick written for the new questions');
+});
 await check('Mark Closed: confirm, logged with who and when, view-only, moves to the Closed tab', async () => {
   await A.page.click('#status-btn'); await A.page.click('[data-st="closed"]'); await A.page.click('[data-m-ok]');
   await A.page.waitForSelector('#locked-note:not([hidden])');
@@ -290,6 +312,13 @@ await check('Mark Closed: confirm, logged with who and when, view-only, moves to
   await A.page.click('a.link-btn'); await A.page.waitForSelector('#view-home:not([hidden])');
   assert.equal(await A.page.textContent('[data-n="closed"]'), '1'); assert.equal(await A.page.textContent('[data-n="open"]'), '0');
   await A.page.click('[data-tab="closed"]'); await A.page.waitForSelector(`.prop-card[data-id="${lid}"]`);
+});
+await check('Closed counts only the original 79; the new answers still show', async () => {
+  await A.page.click(`.prop-card[data-id="${lid}"] .prop-title`); await A.page.waitForSelector('#locked-note:not([hidden])');
+  assert.equal(await A.page.textContent('#p-count'), `${picturesBefore} of 79 Answered`); assert.equal(await A.page.textContent('[data-sec-count="1"]'), '0 / 1');
+  assert.equal(await A.page.inputValue('[data-ans="81"]'), 'Two dogs (sample)');
+  await A.page.click('a.link-btn'); await A.page.click('[data-tab="closed"]');
+  assert.match(await A.page.textContent(`.prop-card[data-id="${lid}"]`), new RegExp(picturesBefore + ' of 79 Answered'));
 });
 await check('Reopen puts it back to Open and editable', async () => {
   await A.page.click(`.prop-card[data-id="${lid}"] .prop-title`); await A.page.click('#reopen-btn'); await A.page.click('[data-m-ok]');
@@ -304,7 +333,9 @@ await check('New Property with the old unsaved draft: same full shape as the ori
   await A.page.click('#draft-use'); await A.page.fill('[data-m-input]', '  22 Sample Road, Testville FL  '); await A.page.click('[data-m-ok]');
   await A.page.waitForSelector('#view-check:not([hidden])');
   const id = safeId('22 Sample Road, Testville FL'), d = await read(id);
-  assert.equal(d.address, '22 Sample Road, Testville FL'); assert.equal(Object.keys(d.checks).length, 79); assert.equal(Object.keys(d.answers).length, 81);
+  // the original app's full shape, plus the two approved keys for the added questions (chk_79-80, ans_81-82)
+  assert.equal(d.address, '22 Sample Road, Testville FL'); assert.equal(Object.keys(d.checks).length, 81); assert.equal(Object.keys(d.answers).length, 83);
+  assert.equal(d.checks.chk_80, false); assert.equal(d.answers.ans_82, '');
   assert.equal(d.checks.chk_1, true); assert.equal(d.checks.chk_78, true); assert.equal(d.answers.ans_80, 'Double'); assert.equal(d.crmLink, draft.crmLink);
   assert.equal(d.status, undefined);
   assert.equal(await A.page.evaluate(() => localStorage.getItem('tchb_unsaved_draft')), null);

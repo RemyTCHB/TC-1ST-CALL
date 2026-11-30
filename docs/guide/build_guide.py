@@ -443,7 +443,8 @@ def story() -> list:
               "for everyone; a property can be marked <b>Closed</b> or <b>Cancelled</b>; <b>Print / PDF</b> shows "
               "every answer in full; names come from the Team Hub; Help opens your role's guide inside the app; and deleting "
               "uses the Team Hub's delete passwords. The header matches the Team Hub too: one <b>Live clock</b> that also shows "
-              "whether everything is saved. Every question, and every answer already "
+              "whether everything is saved. <b>Pictures & Seller Habits</b> adds two questions: pets (how many, what kind) and smoking in the "
+              "house. Every question, and every answer already "
               "saved, is exactly where it was.", "good", "What's new in version 2")]
     s.append(PageBreak())
 
@@ -452,8 +453,8 @@ def story() -> list:
                  "TC Checklist is the script for the seller's first call. It walks you through every question to ask, "
                  "keeps each answer with the property, and shares it live with the whole team.")
     s += [cards3([
-        ("One list per property", "Mortgage, Pictures, Emergency Contact, HOA, SFHs, Land, Income Producing "
-                                  "Properties and Mobile Homes: 79 questions, each with its own answer box."),
+        ("One list per property", "Mortgage, Pictures & Seller Habits, Emergency Contact, HOA, SFHs, Land, Income "
+                                  "Producing Properties and Mobile Homes: 81 questions, each with its own answer box."),
         ("Live for everyone", "Every answer saves as you type and shows on your teammates' screens at "
                               "once. Two people can work the same property without overwriting each other."),
         ("Open to Closed", "Every property starts Open. Mark it Closed or Cancelled when the deal ends; it moves to "
@@ -532,7 +533,8 @@ def story() -> list:
         ["Search", "Type any part of an address, a CRM link or an answer. It searches the tab you're on and shows "
                    "where it matched."],
         ["A property card", "The address, its status, when it was last updated and by whom, a ring and a bar with "
-                            "how many of the 79 questions are answered (green at 100%), and <b>Open In CRM</b>."],
+                            "how many questions are answered (green at 100%), and <b>Open In CRM</b>. Open properties count all 81; "
+                            "Closed and Cancelled ones count the original 79, so finished deals keep their 100%."],
     ], [0.27, 0.73])]
     s += [shot("03-search", "Searching for an HOA name finds the property and shows the answer it matched.", 1.0,
                crop=(0, 0.26, 1, 0.6))]
