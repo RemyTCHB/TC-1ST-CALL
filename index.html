@@ -756,7 +756,7 @@ textarea.ans { display: block; resize: none; overflow: hidden; min-height: 44px;
           <div class="eyebrow-row"><span class="eyebrow">Property Context</span><span id="p-tag"></span></div>
           <h1 id="p-address" class="title"></h1>
           <div id="p-meta" class="meta"></div></div>
-          <div class="stat"><b id="p-stat">0<span class="slash">/</span>81</b><span>Questions Answered</span></div>
+          <div class="stat"><b id="p-stat">0<span class="slash">/</span>82</b><span>Questions Answered</span></div>
         </div>
         <div class="crm-row">
           <label class="field"><span>CRM Lead Link</span>
@@ -866,6 +866,7 @@ const SECTIONS = [
     ['Can Buyers Be Under An LLC/ Biz Entity Or Must It Be Under A Personal Name ?'] ] },
   { title: 'SFHs', icon: 'home', items: [
     ['How Long Big Ticket Items Fully Replaced And Or Serviced/Maintained? ( HVAC, Electrical, Plumbing, Roof)'],
+    ['Does The Property Have Utilities Or Not?', 0, 'added'],            // chk_81, ans_83
     ['Occupancy? (Vacant Or Occupied Who Lives In The Home? )'],
     ['Owner Occupied', 1],
     ['Tenant Occupied? If Yes What Type Of Lease (Yearly Or Month To Month)? How Much Is Rents?', 1],
@@ -940,7 +941,7 @@ for (const s of SECTIONS) s.qs = s.items.map(([text, nest = 0, extra]) => {
 });
 const ORIGINAL_CHECKS = nChk;                             // 79: what Closed and Cancelled properties count
 for (const s of SECTIONS) s.qs.forEach(q => { if (q.added) { q.chk = nChk++; q.ans = nAns++; } });
-const CHECK_COUNT = nChk, ANSWER_COUNT = nAns;          // 81 and 83 (the original 79 and 81, plus the added ones)
+const CHECK_COUNT = nChk, ANSWER_COUNT = nAns;          // 82 and 84 (the original 79 and 81, plus the added ones)
 window.__TC_MAP = SECTIONS.map(s => ({ title: s.title, qs: s.qs.map(q => ({ text: q.text, nest: q.nest, chk: q.chk, ans: q.ans, escrow: q.escrow, added: q.added })) }));
 
 // =============================================================== Firebase

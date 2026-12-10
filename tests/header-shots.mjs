@@ -155,6 +155,19 @@ for (const width of [1280, 390]) {
   await context.close();
 }
 
+// SFHs: the utilities question right after the HVAC / Roof one
+for (const width of [1280, 390]) {
+  const { context, page } = await open({ width, height: width < 640 ? 844 : 900 });
+  await page.click('.prop-card .prop-title'); await page.waitForSelector('#view-check:not([hidden])');
+  const sec = page.locator('.sec').nth(4); await sec.locator('.sec-head').click();
+  assert.match(await sec.locator('h2').textContent(), /SFHs/);
+  const texts = await sec.locator('.q-text').allTextContents();
+  assert.match(texts[0], /HVAC/); assert.match(texts[1], /Does The Property Have Utilities Or Not\?/);
+  await sec.scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollBy(0, -120)); await page.waitForTimeout(400);
+  await noSideways(page, width + ' sfh'); await shot(page, `sfh-${width}`); ok(`${width}: SFHs utilities question after HVAC / Roof`);
+  await context.close();
+}
+
 // moving between properties: Previous / Jump To / Next, desktop and phone
 for (const [width, theme] of [[1280, 'light'], [390, 'light'], [360, 'dark']]) {
   const { context, page } = await open({ width, height: width < 640 ? 844 : 900, theme });
