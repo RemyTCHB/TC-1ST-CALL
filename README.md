@@ -42,6 +42,14 @@ Everything is built from one script: `python3 docs/guide/build_guide.py` writes 
 (+ `help/img/`). Screenshots come from the app on the local emulators with made-up data:
 `cd tests && node run.mjs guide-shots.mjs`.
 
+## A Changed Sign-In Email
+
+When someone's email changes (Team Hub → Team Members → **Change Name / Email**), TC Checklist follows the hub's team
+list for their name, photo and role. What was saved under the old email (Updated by, status history, Online Now) keeps
+that email, and `FORMER_EMAIL` in `index.html` maps it to the new one so it shows their current name; nothing stored is
+changed. `FORMER_LOGINS` in `api/login-as.js` lets Login As User open their old account until they sign in with the new
+email. Today: `will@totalchb.com` → `nate@totalchb.com` (Will Robinson is now Nate Baker).
+
 ## Moving Between Properties
 
 On a property, **Previous**, **Jump To · 3 of 26** and **Next** step through the list it was opened from (the same tab,

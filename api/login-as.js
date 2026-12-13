@@ -7,6 +7,8 @@ const { admin } = require('./_lib/admin');
 const { jsonBody, send } = require('./_lib/hub');
 
 const ADMIN = 'systems@totalchb.com';
+// Someone whose sign-in email changed: if they haven't signed in with the new one yet, open their old account.
+const FORMER_LOGINS = { 'nate@totalchb.com': ['will@totalchb.com'] };
 const lower = v => String(v || '').trim().toLowerCase();
 
 module.exports = async function handler(req, res) {
@@ -37,9 +39,11 @@ module.exports = async function handler(req, res) {
   const target = lower(body.email);
   if (!/^[^@\s/]+@totalchb\.com$/.test(target) || target === ADMIN) return send(res, 400, { error: 'Which team member?' });
   try {
-    let user;
-    try { user = await app.auth().getUserByEmail(target); }
-    catch (e) { if (e.code === 'auth/user-not-found') return send(res, 404, { error: 'They have not signed in to TC Checklist yet, so there is no account to open.' }); throw e; }
+    let user = null;
+    for (const e of [target, ...(FORMER_LOGINS[target] || [])]) {
+      try { user = await app.auth().getUserByEmail(e); break; } catch (err) { if (err.code !== 'auth/user-not-found') throw err; }
+    }
+    if (!user) return send(res, 404, { error: 'They have not signed in to TC Checklist yet, so there is no account to open.' });
     if (user.disabled) return send(res, 403, { error: 'That account is turned off.' });
     const token = await app.auth().createCustomToken(user.uid, { imp: email });
     console.log('tc login-as: ok');

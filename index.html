@@ -1018,13 +1018,17 @@ let team = {};
 try { team = JSON.parse(store.get('tchb-checklist-team') || '{}') || {}; } catch (e) { team = {}; }
 const prettyEmail = email => (String(email || '').split('@')[0] || '').split(/[._-]+/).filter(Boolean)
   .map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') || 'Someone';
-const nameOf = email => { const p = team[String(email || '').toLowerCase()]; return (p && p.name) || prettyEmail(email); };
-const photoOf = email => { const k = String(email || '').toLowerCase(), p = team[k];
+// Someone whose sign-in email changed (Team Hub → Team Members → Change Name / Email): what's stored under the old
+// email (Updated by, status history, Online Now) shows them under their current name. Nothing stored is changed.
+const FORMER_EMAIL = { 'will@totalchb.com': 'nate@totalchb.com' };   // Will Robinson is now Nate Baker
+const personOf = email => { const k = String(email || '').toLowerCase(); return FORMER_EMAIL[k] || k; };
+const nameOf = email => { const k = personOf(email), p = team[k]; return (p && p.name) || prettyEmail(k); };
+const photoOf = email => { const k = personOf(email), p = team[k];
   if (p && p.photo) return p.photo; if (currentUser && currentUser.email && currentUser.email.toLowerCase() === k) return currentUser.photoURL || ''; return ''; };
 // User type, from the hub's team directory: Manager, Team Leader or Member (anyone not in the hub is a Member).
 const ROLE_LABEL = { manager: 'Manager', lead: 'Team Leader', member: 'Member' };
-const roleOf = email => { const p = team[String(email || '').toLowerCase()]; return (p && ROLE_LABEL[p.role]) ? p.role : 'member'; };
-const typeLine = email => { const p = team[String(email || '').toLowerCase()] || {}; return ROLE_LABEL[roleOf(email)] + (p.dept && roleOf(email) !== 'manager' ? ' · ' + p.dept : ''); };
+const roleOf = email => { const p = team[personOf(email)]; return (p && ROLE_LABEL[p.role]) ? p.role : 'member'; };
+const typeLine = email => { const p = team[personOf(email)] || {}; return ROLE_LABEL[roleOf(email)] + (p.dept && roleOf(email) !== 'manager' ? ' · ' + p.dept : ''); };
 const initials = name => name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
 const avatarHtml = (email, cls = 'sm') => { const n = nameOf(email), ph = photoOf(email);
   return `<span class="avatar ${cls}" aria-hidden="true">${esc(initials(n))}${ph ? `<img src="${esc(ph)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`; };

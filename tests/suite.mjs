@@ -400,6 +400,21 @@ await check('a non-totalchb.com account is turned away', async () => {
 });
 await check('no console errors', () => { const errs = [...A.errors, ...B.errors].filter(e => !/ERR_FAILED|net::|Failed to load resource/.test(e)); assert.deepEqual(errs, []); });
 
+// ---------------------------------------------------------------- a changed sign-in email (will@ → nate@)
+console.log('\nA changed sign-in email');
+await check('what was saved under the old email shows the person\'s current name; nothing stored changes', async () => {
+  const ADDR = '5 Renamed Sample Ln, Exampleton FL 33055', id = safeId(ADDR);
+  await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), CL(id)), { ...legacyRecord(), address: ADDR, updatedBy: 'will@totalchb.com',
+    status: 'closed', statusAt: 1, statusBy: 'will@totalchb.com', statusLog: [{ status: 'closed', at: 1, by: 'will@totalchb.com' }] }); });
+  const W = await openApp(browser, 'morgan.manager@totalchb.com'), p = W.page;
+  await p.click('[data-tab="closed"]'); await p.waitForSelector(`.prop-card[data-id="${id}"]`);
+  assert.match(await p.textContent(`.prop-card[data-id="${id}"]`), /by Renamed Sample/);
+  await p.click(`.prop-card[data-id="${id}"] .prop-title`); await p.waitForSelector('#view-check:not([hidden])');
+  await p.click('#activity-btn'); assert.match(await p.textContent('.menu'), /Renamed Sample/); await p.keyboard.press('Escape');
+  const d = await read(id); assert.equal(d.updatedBy, 'will@totalchb.com'); assert.equal(d.statusBy, 'will@totalchb.com');
+  await W.context.close();
+});
+
 // ---------------------------------------------------------------- moving between properties (Previous / Next / Jump To)
 console.log('\nMoving between properties');
 await (async () => {
@@ -479,6 +494,12 @@ await (async () => {
     assert.equal((await call({ email: 'nobody.here@totalchb.com' }, remyTok)).code, 404, 'never signed in to TC Checklist');
     assert.equal((await call({ back: true }, remyTok)).code, 403);
     assert.equal((await call({ back: true }, alexTok)).code, 403);
+  });
+  await check('a changed email: Login As opens the old account until they sign in with the new one', async () => {
+    const remyTok = await R.page.evaluate(() => window.__emuToken());
+    assert.equal((await call({ email: 'nate@totalchb.com' }, remyTok)).code, 404, 'no account under either email yet');
+    const Wl = await openApp(browser, 'will@totalchb.com'); await Wl.context.close();   // the old account signs in once
+    assert.equal((await call({ email: 'nate@totalchb.com' }, remyTok)).code, 200);
   });
   await check('Remy logs in as a member: the amber bar, their role, their delete rights', async () => {
     await R.page.click('#avatar-btn'); await R.page.click('[data-team]'); await R.page.waitForSelector(`.tm [data-as="${ALEX}"]`);
