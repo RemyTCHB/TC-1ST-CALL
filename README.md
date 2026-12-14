@@ -73,7 +73,7 @@ hub's Team Members shows it (Managers, Admins, each department, No Department; r
 without its company chips, read-only here: people are changed in the Team Hub. **Admins** (the hub's role, since
 2026-12-14) have a Manager's powers here. Remy (systems@totalchb.com) gets **Login As User** on each person there, and an
 Admin on Team Leaders and Members only (`api/login-as.js` asks the hub who is an Admin, each time), and sees and works in TC Checklist exactly as that person does (their role, Help, passwords and delete rights). An amber bar shows
-"Viewing TC Checklist as …" with **Back To Remy**. `api/login-as.js` checks Remy's sign-in and signs him in as them with a
+"Viewing TC Checklist as …" with **Back To <first name>**. `api/login-as.js` checks Remy's sign-in and signs him in as them with a
 one-time Firebase sign-in marked `imp` (never from a borrowed sign-in); `{ back: true }` returns him without Google.
 While viewing as someone, saves add `updatedVia` (Remy's email) next to `updatedBy`, and the property shows "(via …)";
 the next ordinary save removes it. Presence isn't written for them. The person must have signed in once.
