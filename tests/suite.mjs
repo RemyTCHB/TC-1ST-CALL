@@ -533,6 +533,19 @@ await (async () => {
     await R.page.waitForFunction(() => ['idle', 'saved'].includes(document.getElementById('live-pill').dataset.state), null, { timeout: 8000 });
     const d = await read(id); assert.equal(d.updatedBy, REMY); assert.ok(!('updatedVia' in d));
   });
+  await check('an Admin: Team Members in the hub\'s layout, Login As on Team Leaders and Members only (the server checks too), then back', async () => {
+    const D = await openApp(browser, 'ada.admin@totalchb.com');
+    await D.page.click('#avatar-btn'); assert.match(await D.page.textContent('.menu'), /Admin/); await D.page.click('[data-team]'); await D.page.waitForSelector('.tm');
+    const t = await D.page.textContent('.tm'); assert.match(t, /Admins/); assert.match(t, /Dept View/); assert.match(t, /Sees/);
+    assert.ok(await D.page.$(`.tm [data-as="${ALEX}"]`), 'on a Member'); assert.ok(await D.page.$('.tm [data-as="lee.leader@totalchb.com"]'), 'on a Team Leader');
+    assert.equal(await D.page.$('.tm [data-as="morgan.manager@totalchb.com"]'), null, 'not on a Manager'); assert.equal(await D.page.$(`.tm [data-as="${REMY}"]`), null, 'not on Remy');
+    await D.page.click('[data-tm-close]');
+    const adaTok = await D.page.evaluate(() => window.__emuToken());
+    assert.equal((await call({ email: 'morgan.manager@totalchb.com' }, adaTok)).code, 403, 'an Admin cannot log in as a Manager (server)');
+    const r = await call({ email: ALEX }, adaTok); assert.equal(r.code, 200);
+    assert.equal(D.errors.filter(e => !/ERR_FAILED|net::|Failed to load resource/.test(e)).length, 0);
+    await D.context.close();
+  });
   await check('without the key Login As is off, only this project\'s key counts, and the emulator is never used on Vercel', () => {
     const { admin } = require(join(ROOT, 'api/_lib/admin.js'));
     assert.equal(admin({}), null);
@@ -647,13 +660,13 @@ await (async () => {
     const body = '{}', ts = 1700000000, h = sign('s3cret', body, ts);
     assert.equal(h['X-Hub-Signature'], 'sha256=' + crypto.createHmac('sha256', 's3cret').update(ts + '.' + body).digest('hex'));
   });
-  await check('departments to bring over come from HUB_TEAM_DEPTS (default TC and DISPO)', () => {
-    const { deptsWanted } = require(join(ROOT, 'api/team.js'));
-    assert.deepEqual(deptsWanted(undefined), ['TC', 'DISPO']); assert.deepEqual(deptsWanted(''), ['TC', 'DISPO']);
-    assert.deepEqual(deptsWanted('tc, dispo,ACQ'), ['TC', 'DISPO', 'ACQ']); assert.deepEqual(deptsWanted('OPS'), ['OPS']);
-    assert.deepEqual(deptsWanted('nonsense'), ['TC', 'DISPO']);
+  await check('the hub team keeps Admin, Sees and Dept View; unknown roles are Members', () => {
+    const { slim } = require(join(ROOT, 'api/_lib/hub.js'));
+    assert.deepEqual(slim([{ name: 'A', email: 'A@totalchb.com', role: 'admin', sees: ['tc', 3], deptView: true }, { email: 'b@totalchb.com', role: 'boss' }]),
+      [{ name: 'A', email: 'a@totalchb.com', photo: '', role: 'admin', dept: '', sees: ['TC'], deptView: true },
+       { name: '', email: 'b@totalchb.com', photo: '', role: 'member', dept: '', sees: [], deptView: false }]);
   });
-  await check('handler: 401 without sign-in, 503 until the secret is set, then names (Managers, TC, DISPO) from the hub', async () => {
+  await check('handler: 401 without sign-in, 503 until the secret is set, then the whole team from the hub', async () => {
     const handler = require(join(ROOT, 'api/team.js'));
     const call = async (headers = {}) => { const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b; } };
       await handler({ method: 'POST', headers }, res); return { code: res.statusCode, body: JSON.parse(res.body) }; };
@@ -667,10 +680,10 @@ await (async () => {
       delete process.env.HUB_SYNC_SECRET; assert.equal((await call({ authorization: 'Bearer ' + jwt({}) })).code, 503);
       process.env.HUB_SYNC_SECRET = 'test-secret';
       const r = await call({ authorization: 'Bearer ' + jwt({}) });
-      assert.equal(r.code, 200); assert.deepEqual(r.body.people, [{ name: 'Alex Tester', email: 'alex.tester@totalchb.com', photo: '', role: 'manager', dept: 'TC' }]);
+      assert.equal(r.code, 200); assert.deepEqual(r.body.people, [{ name: 'Alex Tester', email: 'alex.tester@totalchb.com', photo: '', role: 'manager', dept: 'TC', sees: [], deptView: false }]);
       assert.equal(hubCall.url, 'https://hub.totalchb.com/api/title-agent/team');
       const ts = hubCall.init.headers['X-Hub-Timestamp'];
-      assert.equal(hubCall.init.body, '{"depts":["TC","DISPO"]}');
+      assert.equal(hubCall.init.body, '{"all":true}');
       assert.equal(hubCall.init.headers['X-Hub-Signature'], 'sha256=' + crypto.createHmac('sha256', 'test-secret').update(ts + '.' + hubCall.init.body).digest('hex'));
     } finally { global.fetch = realFetch; delete process.env.HUB_SYNC_SECRET; }
   });

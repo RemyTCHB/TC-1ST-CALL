@@ -205,11 +205,22 @@ svg.i.flip { transform: scaleX(-1); }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background-color: var(--glass-bg); background-image: var(--glass-sheen);
   border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); }
 .tm-foot { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--border-default); }
+.tm-fields { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; flex: 1 1 440px; }
+.tm-sees { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-muted); }
+.tm-see { padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 700;
+  font-size: 11px; letter-spacing: 0.04em; color: var(--text-muted); }
+.tm-see.on { background: var(--tchb-indigo-700); border-color: var(--tchb-indigo-700); color: #fff; }
+:root[data-theme='dark'] .tm-see.on { background: #756dc4; border-color: #756dc4; }
+.tm-dv { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--text-body); }
+.tm-sw { position: relative; width: 40px; height: 24px; flex: none; border-radius: 999px; background: var(--tchb-gray-300); }
+.tm-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 999px; background: #fff; }
+.tm-sw.on { background: var(--tchb-green-500); } .tm-sw.on::after { left: 19px; }
 @media (max-width: 639px) {
   .tm { top: auto; bottom: 0; left: 0; transform: none; width: 100%; max-height: 92vh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
   .tm-who { flex: 1 1 100%; }
   .tm-chip { width: auto; flex: 1 1 0; text-align: center; }
-  .tm-row .tm-chip:first-of-type { margin-left: 50px; }
+  .tm-row .tm-chip:first-of-type { margin-left: 0; }
+  .tm-fields { flex-basis: 100%; justify-content: flex-start; padding-left: 50px; }
 }
 /* scrolled: only the padding slims, and the bar goes nearly solid; the logo, clock and photo keep their size */
 .header.slim { background: color-mix(in srgb, var(--surface-card) 94%, transparent); }
@@ -1025,10 +1036,14 @@ const personOf = email => { const k = String(email || '').toLowerCase(); return 
 const nameOf = email => { const k = personOf(email), p = team[k]; return (p && p.name) || prettyEmail(k); };
 const photoOf = email => { const k = personOf(email), p = team[k];
   if (p && p.photo) return p.photo; if (currentUser && currentUser.email && currentUser.email.toLowerCase() === k) return currentUser.photoURL || ''; return ''; };
-// User type, from the hub's team directory: Manager, Team Leader or Member (anyone not in the hub is a Member).
-const ROLE_LABEL = { manager: 'Manager', lead: 'Team Leader', member: 'Member' };
+// User type, from the hub's team directory: Manager, Admin, Team Leader or Member (anyone not in the hub is a Member).
+// Admin (owner 2026-12-14): the hub's role with a Manager's powers here (Team Members, the Manager Guide, deleting);
+// Login As for Team Leaders and Members only. powerOf() is what the person may do: an Admin counts as a Manager.
+const ROLE_LABEL = { manager: 'Manager', admin: 'Admin', lead: 'Team Leader', member: 'Member' };
 const roleOf = email => { const p = team[personOf(email)]; return (p && ROLE_LABEL[p.role]) ? p.role : 'member'; };
-const typeLine = email => { const p = team[personOf(email)] || {}; return ROLE_LABEL[roleOf(email)] + (p.dept && roleOf(email) !== 'manager' ? ' · ' + p.dept : ''); };
+const isBoss = email => ['manager', 'admin'].includes(roleOf(email));
+const powerOf = email => isBoss(email) ? 'manager' : roleOf(email);
+const typeLine = email => { const p = team[personOf(email)] || {}; return ROLE_LABEL[roleOf(email)] + (p.dept && !isBoss(email) ? ' · ' + p.dept : ''); };
 const initials = name => name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
 const avatarHtml = (email, cls = 'sm') => { const n = nameOf(email), ph = photoOf(email);
   return `<span class="avatar ${cls}" aria-hidden="true">${esc(initials(n))}${ph ? `<img src="${esc(ph)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`; };
@@ -1038,7 +1053,8 @@ async function loadTeam() {
     const r = await fetch('/api/team', { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
     if (!r.ok) return;
     const body = await r.json(), next = {};
-    (body.people || []).forEach(p => { if (p && p.email) next[String(p.email).toLowerCase()] = { name: p.name || '', photo: p.photo || '', role: p.role || 'member', dept: p.dept || '' }; });
+    (body.people || []).forEach(p => { if (p && p.email) next[String(p.email).toLowerCase()] = { name: p.name || '', photo: p.photo || '', role: p.role || 'member', dept: p.dept || '',
+      sees: Array.isArray(p.sees) ? p.sees : [], deptView: p.deptView === true }; });
     if (Object.keys(next).length) { team = next; store.set('tchb-checklist-team', JSON.stringify(team)); renderAll(); }
   } catch (e) {}
 }
@@ -1278,7 +1294,7 @@ $('avatar-btn').onclick = e => {
       <button type="button" data-theme-btn="light">${icon('sun', 'sm')}Light</button><button type="button" data-theme-btn="dark">${icon('moon', 'sm')}Dark</button></div>` : '')
     + `<div class="row">${avatarHtml(em, '')}<div class="who"><b>${esc(nameOf(em))}</b><span>${esc(em)}</span><span class="type">${esc(typeLine(em))}</span></div></div><hr>
     <button type="button" data-mysettings>${icon('settings', 'sm')}My Settings</button>
-    ${roleOf(em) === 'manager' || em.toLowerCase() === ADMIN ? `<button type="button" data-team>${icon('users', 'sm')}Team Members</button>` : ''}
+    ${isBoss(em) || em.toLowerCase() === ADMIN ? `<button type="button" data-team>${icon('users', 'sm')}Team Members</button>` : ''}
     ${phone ? `<button type="button" data-online>${icon('users', 'sm')}<span class="grow">Who's Online</span><span class="cnt">${presence.length}</span></button>` : ''}
     <button type="button" data-help>${icon('help', 'sm')}Help</button>
     <button type="button" data-signout>${icon('logout', 'sm')}Sign Out</button>`, 'acct');
@@ -1291,11 +1307,12 @@ $('avatar-btn').onclick = e => {
   m.querySelector('[data-signout]').onclick = async () => { closeMenu();
     if (await modal({ title: 'Sign Out?', body: '<p>You will need to sign in with your Google account again to see TC Checklist.</p>', confirm: 'Sign Out' })) logOut(); };
 };
-// ---------- Login As User (Remy only), like the Team Hub's
+// ---------- Login As User (Remy, and Admins for Team Leaders and Members), like the Team Hub's
 function showImpBar() {
   const on = !!impBy && !!currentUser;
   $('imp-bar').hidden = !on;
-  if (on) $('imp-text').textContent = 'Viewing TC Checklist as ' + nameOf(currentUser.email) + ' (' + currentUser.email + ')';
+  if (on) { $('imp-text').textContent = 'Viewing TC Checklist as ' + nameOf(currentUser.email) + ' (' + currentUser.email + ')';
+    $('imp-back').textContent = 'Back To ' + nameOf(impBy).split(' ')[0]; }
 }
 // before switching person: send anything still waiting, so it's saved as the right person
 async function settleSaves() { if (pending) flushNow(); for (let i = 0; i < 40 && (pending || inFlight); i++) { try { await inFlight; } catch (e) {} if (pending) flushNow(); await new Promise(r => setTimeout(r, 100)); } }
@@ -1308,25 +1325,33 @@ async function swapSignIn(body) {
   await signInWithCustomToken(auth, b.token);
   location.hash = '#/'; location.reload();   // start clean as the new person
 }
-// Team Members (managers, like the Team Hub's): who's on the team, from the hub's directory. Read-only here: roles and
-// departments are changed in the Team Hub. Remy gets Login As User on each person, as in the hub.
-const HUB_URL = 'https://hub.totalchb.com';
+// Team Members (Managers and Admins, like the Team Hub's): the hub's whole team laid out as the hub's Team Members shows
+// it (owner 2026-12-14), without its company chips: Managers, Admins, each department, No Department; role, department,
+// the departments each person sees and Dept View. Read-only here: people are changed in the Team Hub. Login As User:
+// Remy on everyone, an Admin on Team Leaders and Members (the server checks it too), as in the hub.
+const HUB_URL = 'https://hub.totalchb.com', HUB_DEPTS = ['TC', 'DISPO', 'ACQ', 'OPS', 'FUS'];
 function openTeam() {
-  const me = currentUser.email.toLowerCase(), canLoginAs = me === ADMIN && !impBy;
+  const me = currentUser.email.toLowerCase(), remy = me === ADMIN, canLoginAs = (remy || roleOf(me) === 'admin') && !impBy;
   const ks = Object.keys(team).filter(e => e.endsWith(DOMAIN)), byName = (a, b) => nameOf(a).localeCompare(nameOf(b));
-  const isM = k => roleOf(k) === 'manager', deptOf = k => String((team[k] || {}).dept || '').toUpperCase();
-  const depts = [...new Set(ks.filter(k => !isM(k)).map(deptOf).filter(Boolean))].sort();
-  const groups = [['Managers', ks.filter(isM).sort(byName)],
-    ...depts.map(d => [d, ks.filter(k => !isM(k) && deptOf(k) === d).sort((a, b) => (roleOf(b) === 'lead') - (roleOf(a) === 'lead') || byName(a, b))]),
-    ['No Department', ks.filter(k => !isM(k) && !deptOf(k)).sort(byName)]].filter(g => g[1].length);
+  const deptOf = k => String((team[k] || {}).dept || '').toUpperCase(), byOrder = (a, b) => (roleOf(b) === 'lead') - (roleOf(a) === 'lead') || byName(a, b);
+  const depts = [...HUB_DEPTS, ...[...new Set(ks.filter(k => !isBoss(k)).map(deptOf).filter(d => d && !HUB_DEPTS.includes(d)))].sort()];
+  const groups = [['Managers', ks.filter(k => roleOf(k) === 'manager').sort(byName)], ['Admins', ks.filter(k => roleOf(k) === 'admin').sort(byName)],
+    ...depts.map(d => [d, ks.filter(k => !isBoss(k) && deptOf(k) === d).sort(byOrder)]),
+    ['No Department', ks.filter(k => !isBoss(k) && !deptOf(k)).sort(byName)]].filter(g => g[1].length);
+  const asOk = k => canLoginAs && k !== ADMIN && k !== me && (remy || !isBoss(k));
+  const fields = k => { const p = team[k] || {}, r = roleOf(k);
+    if (isBoss(k)) return `<span class="tm-chip">${esc(ROLE_LABEL[r])}</span>`;
+    return `<span class="tm-chip">${esc(ROLE_LABEL[r])}</span><span class="tm-chip">${esc(deptOf(k) || 'No Dept')}</span>
+      <span class="tm-sees">Sees ${HUB_DEPTS.map(d => `<span class="tm-see${(p.sees || []).includes(d) ? ' on' : ''}">${d}</span>`).join('')}</span>
+      <span class="tm-dv"><span class="tm-sw${p.deptView ? ' on' : ''}" role="img" aria-label="Dept View ${p.deptView ? 'on' : 'off'}"></span>Dept View</span>`; };
   const row = k => `<div class="tm-row">
       <div class="tm-who">${avatarHtml(k, 'tm-av')}<div class="tm-id"><b>${esc(nameOf(k))}</b><span>${esc(k)}</span>
-        ${canLoginAs && k !== ADMIN ? `<button type="button" class="tm-loginas" data-as="${esc(k)}" title="Sign in as this person to see and work in TC Checklist from their view">${icon('logout', 'sm')}Login As User</button>` : ''}</div></div>
-      <span class="tm-chip">${esc(ROLE_LABEL[roleOf(k)])}</span>${isM(k) ? '' : `<span class="tm-chip">${esc(deptOf(k) || 'No Dept')}</span>`}</div>`;
+        ${asOk(k) ? `<button type="button" class="tm-loginas" data-as="${esc(k)}" title="Sign in as this person to see and work in TC Checklist from their view">${icon('logout', 'sm')}Login As User</button>` : ''}</div></div>
+      <div class="tm-fields">${fields(k)}</div></div>`;
   const scrim = document.createElement('div'); scrim.className = 'tm-scrim';
   scrim.innerHTML = `<div class="tm" role="dialog" aria-modal="true" aria-label="Team Members">
     <div class="tm-head"><div class="grow"><h2>Team Members</h2>
-      <p>Who's on the team, from the Team Hub: roles and main departments. To change them, use Team Members in the Team Hub.${canLoginAs ? ' Login As User lets you see and work in TC Checklist from someone\'s view.' : ''}</p></div>
+      <p>The team as the Team Hub's Team Members shows it: roles, departments, the departments each person sees and Dept View. To change them, use Team Members in the Team Hub.${canLoginAs ? ' Login As User lets you see and work in TC Checklist from someone\'s view.' : ''}</p></div>
       <button type="button" class="tm-x" data-tm-close title="Close" aria-label="Close">${icon('x', 'sm')}</button></div>
     <div class="tm-body">${groups.length ? groups.map(([g, rows]) => `<div class="tm-group">${esc(g)}</div>` + rows.map(row).join('')).join('')
       : '<p class="hint">No team names yet. They come from the Team Hub.</p>'}</div>
@@ -1341,7 +1366,7 @@ function openTeam() {
   scrim.querySelectorAll('[data-as]').forEach(b => b.onclick = async () => {
     const k = b.dataset.as, n = nameOf(k);
     const ok = await modal({ title: 'Login As ' + n + '?', confirm: 'Login As ' + n.split(' ')[0],
-      body: `<p>You will see and work in TC Checklist exactly as ${esc(n)} does. Anything you change is saved as them, noted "via Remy". Use <b>Back To Remy</b> at the top to come back.</p>` });
+      body: `<p>You will see and work in TC Checklist exactly as ${esc(n)} does. Anything you change is saved as them, noted "via ${esc(nameOf(me).split(' ')[0])}". Use <b>Back To ${esc(nameOf(me).split(' ')[0])}</b> at the top to come back.</p>` });
     if (!ok) return;
     b.disabled = true; b.lastChild.textContent = 'Signing In…';
     try { await swapSignIn({ email: k }); } catch (e) { b.disabled = false; b.lastChild.textContent = 'Login As User'; toast(e.message || 'Could not sign in as them.', { error: true }); }
@@ -1351,8 +1376,9 @@ $('imp-back').onclick = async () => {
   const b = $('imp-back'); if (b.disabled) return; b.disabled = true; b.textContent = 'Switching Back…';
   try { await swapSignIn({ back: true }); }
   catch (e) {   // if the server can't switch back, sign in as Remy with Google
-    try { await signOut(auth); const p = new GoogleAuthProvider(); p.setCustomParameters({ login_hint: ADMIN, prompt: 'select_account' }); await signInWithPopup(auth, p); location.reload(); }
-    catch (e2) { toast('Sign in as Remy again: ' + (e2.code || e2.message), { error: true }); b.disabled = false; b.textContent = 'Back To Remy'; }
+    const who = impBy || ADMIN, first = nameOf(who).split(' ')[0];
+    try { await signOut(auth); const p = new GoogleAuthProvider(); p.setCustomParameters({ login_hint: who, prompt: 'select_account' }); await signInWithPopup(auth, p); location.reload(); }
+    catch (e2) { toast('Sign in as ' + first + ' again: ' + (e2.code || e2.message), { error: true }); b.disabled = false; b.textContent = 'Back To ' + first; }
   }
 };
 
@@ -1396,7 +1422,7 @@ async function guidePdf(kind, withPw) {
   const wrap = (t, f, size, width) => { const out = []; let line = ''; t.split(' ').forEach(w => { const next = line ? line + ' ' + w : w;
     if (f.widthOfTextAtSize(next, size) > width && line) { out.push(line); line = w; } else line = next; }); if (line) out.push(line); return out; };
   const para = (t, f = fr, size = 10.5, color = BODY, gap = 15) => { wrap(t, f, size, W - 2 * M).forEach(l => { text(l, M, y, f, size, color); y -= gap; }); y -= 4; };
-  const role = roleOf(currentUser.email), t = now();
+  const role = powerOf(currentUser.email), t = now();
   text('TC CHECKLIST', M, y, fb, 9, RED); y -= 30;
   text('Your Delete Passwords', M, y, fh, 26, INDIGO); y -= 14;
   page.drawRectangle({ x: M, y, width: 60, height: 3, color: RED }); y -= 22;
@@ -1423,7 +1449,7 @@ async function guidePdf(kind, withPw) {
   return doc.save();
 }
 function getGuide(kind, how, btn) {
-  const role = roleOf(currentUser.email), withPw = kind === role && kind !== 'member';
+  const role = powerOf(currentUser.email), withPw = kind === role && kind !== 'member';
   const w = how === 'open' ? window.open('', '_blank') : null;
   if (btn) btn.setAttribute('aria-busy', 'true');
   guidePdf(kind, withPw).then(bytes => {
@@ -1468,7 +1494,7 @@ function spy(root) {
     box.scrollTo({ top: Math.max(0, h.offsetTop - 12), behavior: 'smooth' }); });
 }
 function openHelp() {
-  const em = currentUser.email, role = roleOf(em);
+  const em = currentUser.email, role = powerOf(em);
   const scrim = document.createElement('div'); scrim.className = 'modal-scrim help-scrim';
   scrim.innerHTML = `<div class="help-panel" role="dialog" aria-modal="true" aria-label="Help">
     <div class="help-head"><div><div class="eyebrow-row"><span class="eyebrow">Help</span><span class="chip">${esc(typeLine(em))}</span></div>

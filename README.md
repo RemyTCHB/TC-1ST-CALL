@@ -66,11 +66,13 @@ It slims when scrolled, and the Open / Closed / Cancelled tabs line pins under i
 themes and all three roles, with made-up data: `cd tests && node run.mjs header-shots.mjs` (`VERBOSE=1` shows the
 emulator output).
 
-## Login As User (Remy Only)
+## Team Members And Login As User
 
-Like the Team Hub: the photo menu has **Team Members** for managers (who's on the team, from the hub's directory,
-read-only here: roles and departments are changed in the Team Hub). Remy (systems@totalchb.com) gets **Login As User**
-on each person there, and sees and works in TC Checklist exactly as that person does (their role, Help, passwords and delete rights). An amber bar shows
+Like the Team Hub: the photo menu has **Team Members** for Managers and Admins: the hub's whole team, laid out as the
+hub's Team Members shows it (Managers, Admins, each department, No Department; role, department, Sees, Dept View),
+without its company chips, read-only here: people are changed in the Team Hub. **Admins** (the hub's role, since
+2026-12-14) have a Manager's powers here. Remy (systems@totalchb.com) gets **Login As User** on each person there, and an
+Admin on Team Leaders and Members only (`api/login-as.js` asks the hub who is an Admin, each time), and sees and works in TC Checklist exactly as that person does (their role, Help, passwords and delete rights). An amber bar shows
 "Viewing TC Checklist as …" with **Back To Remy**. `api/login-as.js` checks Remy's sign-in and signs him in as them with a
 one-time Firebase sign-in marked `imp` (never from a borrowed sign-in); `{ back: true }` returns him without Google.
 While viewing as someone, saves add `updatedVia` (Remy's email) next to `updatedBy`, and the property shows "(via …)";
@@ -112,7 +114,7 @@ check; the database rules themselves still allow deletes).
 
 Vercel deploys `main` to tc.totalchb.com.
 
-**Vercel settings (names only):** `HUB_SYNC_SECRET` (TC Checklist's own secret; the same value as the hub project's `TC_CHECKLIST_SYNC_SECRET`); optional `HUB_TEAM_DEPTS`, which departments' names come over from the hub, comma separated from `TC, DISPO, ACQ, OPS` (default `TC,DISPO`; Managers always come over; takes effect on the next deploy); optional `HUB_TEAM_URL` and `HUB_URL` (default https://hub.totalchb.com). Without the secret the app shows names from email addresses, everyone counts as a Member, and deleting is unavailable.
+**Vercel settings (names only):** `HUB_SYNC_SECRET` (TC Checklist's own secret; the same value as the hub project's `TC_CHECKLIST_SYNC_SECRET`); the whole team comes over from the hub; optional `HUB_TEAM_URL` and `HUB_URL` (default https://hub.totalchb.com). Without the secret the app shows names from email addresses, everyone counts as a Member, and deleting is unavailable.
 
 ## Data (do not change)
 

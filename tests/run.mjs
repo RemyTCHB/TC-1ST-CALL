@@ -12,7 +12,8 @@ const TYPES = { '.pdf': 'application/pdf', '.html': 'text/html', '.js': 'text/ja
 const FAKE_PEOPLE = [{ name: 'Alex Tester', email: 'alex.tester@totalchb.com', photo: '', role: 'member', dept: 'TC' },
   { name: 'Morgan Manager', email: 'morgan.manager@totalchb.com', photo: '', role: 'manager', dept: '' },
   { name: 'Lee Leader', email: 'lee.leader@totalchb.com', photo: '', role: 'lead', dept: 'TC' },
-  { name: 'Renamed Sample', email: 'nate@totalchb.com', photo: '', role: 'member', dept: 'TC' }];   // a changed email (see FORMER_EMAIL)
+  { name: 'Renamed Sample', email: 'nate@totalchb.com', photo: '', role: 'member', dept: 'TC' },   // a changed email (see FORMER_EMAIL)
+  { name: 'Ada Admin', email: 'ada.admin@totalchb.com', photo: '', role: 'admin', dept: '', sees: [], deptView: true }];
 const FAKE_TEAM = JSON.stringify({ people: FAKE_PEOPLE });
 // Stand-ins for the server functions that ask the Team Hub. Made-up passwords only; the real ones never leave the hub.
 const FAKE_PASSWORD = 'sample-pass';
@@ -24,11 +25,13 @@ const json = (res, code, body) => { res.writeHead(code, { 'Content-Type': 'appli
 
 // /api/login-as runs the real function (firebase-admin) against the Auth emulator: no key, made-up accounts only.
 process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099'; process.env.GCLOUD_PROJECT = 'demo-tc-checklist';
+// it asks "the hub" (this server's /api/title-agent/team) who's an Admin; a made-up secret, local tests only
+process.env.HUB_URL = 'http://127.0.0.1:5173'; process.env.HUB_SYNC_SECRET = 'local-test-only';
 const loginAs = (req, res) => createRequire(import.meta.url)('../api/login-as.js')(req, res);
 
 const srv = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
-  if (url.pathname === '/api/team') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(FAKE_TEAM); }
+  if (url.pathname === '/api/team' || url.pathname === '/api/title-agent/team') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(FAKE_TEAM); }
   if (url.pathname === '/api/delete-check') {
     const role = roleFromAuth(req), b = await readJson(req);
     if (role === 'member') return json(res, 403, { error: 'Only Team Leaders and Managers can delete a property. Mark it Cancelled instead.' });
