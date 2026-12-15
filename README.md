@@ -81,6 +81,9 @@ the next ordinary save removes it. Presence isn't written for them. The person m
 Vercel setting (name only): `TC_FIREBASE_SERVICE_ACCOUNT`, the whole JSON key of a service account in the
 `tc-1st-call-checklist` Firebase project. Without it, Login As User answers "not set up yet" and nothing else changes.
 It's the only function that needs a package (`firebase-admin`, in `package.json`).
+`/api/team` uses the same key to keep the hub's team in TC Checklist's database, so the service account needs the
+**Cloud Datastore User** role in `tc-1st-call-checklist` (Login As alone needs only the Auth roles). Without it, saving
+Team Members in the hub says TC Checklist "may not write to its database".
 
 ## Deleting A Property
 
