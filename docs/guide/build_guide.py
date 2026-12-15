@@ -687,8 +687,8 @@ def story() -> list:
                                           "returns. Changes are saved as them, noted \"via Remy\". Needs the Vercel setting "
                                           "<b>TC_FIREBASE_SERVICE_ACCOUNT</b>; the person must have signed in to TC Checklist once."],
             ["Names", "Names, roles and photos come from the Universal Team Hub's Team Members: the whole team, shown "
-                      "read-only in Team Members here. Change people in the hub; TC Checklist picks it up within about "
-                      "10 minutes. Anyone not on the hub's team shows a name built from their email."],
+                      "read-only in Team Members here. Change people in the hub; the hub tells TC Checklist as soon as "
+                      "they're saved (nothing refreshes on a timer). Anyone not on the hub's team shows a name built from their email."],
             ["The connection", "TC Checklist signs its requests to the hub with its own secret "
                                "(<b>HUB_SYNC_SECRET</b> here, <b>TC_CHECKLIST_SYNC_SECRET</b> in the hub). It can only "
                                "read the team list."],

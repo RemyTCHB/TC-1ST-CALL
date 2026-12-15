@@ -479,10 +479,11 @@ await (async () => {
     await A.page.click('#avatar-btn'); assert.equal(await A.page.$('[data-team]'), null, 'members: no Team Members'); await A.page.keyboard.press('Escape');
     const M2 = await openApp(browser, 'morgan.manager@totalchb.com');
     await M2.page.click('#avatar-btn'); await M2.page.click('[data-team]'); await M2.page.waitForSelector('.tm');
-    const t = await M2.page.textContent('.tm'); assert.match(t, /Managers/); assert.match(t, /Alex Tester/); assert.match(t, /Edit In Team Hub/);
+    const t = await M2.page.textContent('.tm'); assert.match(t, /Managers/); assert.match(t, /Alex Tester/); assert.doesNotMatch(t, /Refresh From Hub|Last refreshed|Not refreshed/, 'managers: no refresh line or button');
     assert.equal(await M2.page.$('.tm [data-as]'), null, 'managers: no Login As'); await M2.context.close();
     await R.page.click('#avatar-btn'); await R.page.click('[data-team]'); await R.page.waitForSelector(`.tm [data-as="${ALEX}"]`);
     assert.equal(await R.page.$(`.tm [data-as="${REMY}"]`), null, 'not on himself');
+    assert.ok(await R.page.$('.tm [data-tm-refresh]'), 'Remy: Refresh From Hub'); assert.match(await R.page.textContent('.tm-foot'), /refreshed/);
     await R.page.click('[data-tm-close]'); assert.equal(await R.page.$('.tm'), null);
   });
   await check('the server refuses: no sign-in, anyone but Remy, other domains, unknown people, Back To Remy without Login As', async () => {
@@ -666,14 +667,14 @@ await (async () => {
       [{ name: 'A', email: 'a@totalchb.com', photo: '', role: 'admin', dept: '', sees: ['TC'], deptView: true },
        { name: '', email: 'b@totalchb.com', photo: '', role: 'member', dept: '', sees: [], deptView: false }]);
   });
-  await check('handler: 401 without sign-in, 503 until the secret is set, then the whole team from the hub', async () => {
+  await check('handler: 401 without sign-in, 503 until the secret is set, then the whole team from the hub, saved once', async () => {
     const handler = require(join(ROOT, 'api/team.js'));
-    const call = async (headers = {}) => { const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b; } };
-      await handler({ method: 'POST', headers }, res); return { code: res.statusCode, body: JSON.parse(res.body) }; };
-    const realFetch = global.fetch; let hubCall = null;
+    const call = async (headers = {}, body) => { const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b; } };
+      await handler({ method: 'POST', headers, body }, res); return { code: res.statusCode, body: JSON.parse(res.body) }; };
+    const realFetch = global.fetch; let hubCall = null, hubCalls = 0;
     global.fetch = async (url, init) => {
-      if (String(url).includes('securetoken')) return { ok: true, json: async () => certs };
-      hubCall = { url, init }; return { ok: true, json: async () => ({ people: [{ name: 'Alex Tester', email: 'Alex.Tester@totalchb.com', role: 'manager', dept: 'TC', photo: '' }] }) };
+      if (String(url).includes('securetoken')) return { ok: true, status: 200, json: async () => certs };
+      hubCall = { url, init }; hubCalls++; return { ok: true, status: 200, json: async () => ({ people: [{ name: 'Alex Tester', email: 'Alex.Tester@totalchb.com', role: 'manager', dept: 'TC', photo: '' }] }) };
     };
     try {
       assert.equal((await call()).code, 401);
@@ -681,10 +682,25 @@ await (async () => {
       process.env.HUB_SYNC_SECRET = 'test-secret';
       const r = await call({ authorization: 'Bearer ' + jwt({}) });
       assert.equal(r.code, 200); assert.deepEqual(r.body.people, [{ name: 'Alex Tester', email: 'alex.tester@totalchb.com', photo: '', role: 'manager', dept: 'TC', sees: [], deptView: false }]);
-      assert.equal(hubCall.url, 'https://hub.totalchb.com/api/title-agent/team');
+      assert.equal(hubCall.url, (process.env.HUB_URL || 'https://hub.totalchb.com') + '/api/title-agent/team');
       const ts = hubCall.init.headers['X-Hub-Timestamp'];
       assert.equal(hubCall.init.body, '{"all":true}');
       assert.equal(hubCall.init.headers['X-Hub-Signature'], 'sha256=' + crypto.createHmac('sha256', 'test-secret').update(ts + '.' + hubCall.init.body).digest('hex'));
+      assert.equal(r.body.by, 'Universal Team Hub'); assert.ok(r.body.at);
+      // saved: the next person gets the saved team without asking the hub (no timed refreshes)
+      const again = await call({ authorization: 'Bearer ' + jwt({}) }); assert.equal(again.code, 200); assert.equal(hubCalls, 1);
+      // Refresh From Hub: Remy only
+      assert.equal((await call({ authorization: 'Bearer ' + jwt({}) }, { refresh: true })).code, 403);
+      const remy = await call({ authorization: 'Bearer ' + jwt({ email: 'systems@totalchb.com' }) }, { refresh: true });
+      assert.equal(remy.code, 200); assert.equal(hubCalls, 2);
+      // the hub says its Team Members changed (signed); a wrong signature or a team with no Managers changes nothing
+      const team = { event: 'team', by: 'Sample Boss', people: [{ name: 'Boss Sample', email: 'boss@totalchb.com', role: 'manager' }] };
+      const raw = JSON.stringify(team), signed = secret => ({ 'x-hub-timestamp': String(Math.floor(Date.now() / 1000)), 'x-hub-signature': sign(secret, raw, Math.floor(Date.now() / 1000))['X-Hub-Signature'] });
+      assert.equal((await call(signed('nope'), raw)).code, 401);
+      assert.equal((await call(signed('test-secret'), JSON.stringify({ people: [{ email: 'x@totalchb.com', role: 'member' }] }))).code, 401, 'signed for another body');
+      assert.equal((await call(signed('test-secret'), raw)).code, 200);
+      const now = await call({ authorization: 'Bearer ' + jwt({}) });
+      assert.equal(now.body.by, 'Sample Boss'); assert.deepEqual(now.body.people.map(p => p.email), ['boss@totalchb.com']); assert.equal(hubCalls, 2);
     } finally { global.fetch = realFetch; delete process.env.HUB_SYNC_SECRET; }
   });
 })();

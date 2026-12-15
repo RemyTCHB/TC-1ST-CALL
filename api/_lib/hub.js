@@ -65,6 +65,21 @@ async function hubPost(path, obj, fetchImpl = fetch) {
   return { status: r.status, body: b && typeof b === 'object' ? b : {} };
 }
 
+/** A request the hub signed (its Team Members changed): the raw body, read exactly as the hub's own endpoints read
+ *  theirs, checked against HUB_SYNC_SECRET (HMAC-SHA256 of "<unix seconds>.<raw body>", at most 5 minutes old).
+ *  Returns the raw body, or throws. */
+async function verifySigned(req, secret, nowSec = Math.floor(Date.now() / 1000)) {
+  let raw;
+  if (typeof req.body === 'string') raw = req.body;
+  else if (Buffer.isBuffer(req.body)) raw = req.body.toString('utf8');
+  else { const chunks = []; for await (const c of req) chunks.push(c); raw = Buffer.concat(chunks).toString('utf8'); }
+  const ts = Number(req.headers['x-hub-timestamp']), got = Buffer.from(String(req.headers['x-hub-signature'] || ''));
+  if (!secret || !ts || Math.abs(nowSec - ts) > 300) throw new Error('stale');
+  const want = Buffer.from(sign(secret, raw, ts)['X-Hub-Signature']);
+  if (want.length !== got.length || !crypto.timingSafeEqual(want, got)) throw new Error('bad signature');
+  return raw;
+}
+
 /** The request's JSON body, however Vercel hands it over. */
 async function jsonBody(req) {
   if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) return req.body;
@@ -78,4 +93,4 @@ const send = (res, code, body) => {
   res.end(JSON.stringify(body));
 };
 
-module.exports = { verifyIdToken, sign, slim, hubPost, hubTeam, jsonBody, send, PROJECT_ID };
+module.exports = { verifyIdToken, sign, slim, hubPost, hubTeam, verifySigned, jsonBody, send, PROJECT_ID };

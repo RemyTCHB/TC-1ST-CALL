@@ -175,52 +175,73 @@ svg.i.flip { transform: scaleX(-1); }
 .menu.jump .jump-list .ring { width: 36px; height: 36px; } .menu.jump .jump-list .ring b { width: 28px; height: 28px; font-size: 10px; }
 .menu.jump .jump-list .addr { flex: 1; min-width: 0; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--tchb-indigo-700); overflow-wrap: anywhere; }
 .menu.jump .muted { padding: 10px 12px; }
-/* Team Members (the hub's window, read-only here) */
-.tm-scrim { position: fixed; inset: 0; z-index: 60; background: rgba(10, 12, 24, 0.4); }
-.tm { position: fixed; z-index: 61; left: 50%; top: 24px; transform: translateX(-50%); width: calc(100% - 32px); max-width: 1060px;
-  max-height: calc(100vh - 48px); display: flex; flex-direction: column; background: var(--surface-card); border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg); box-shadow: var(--shadow-raised); overflow: hidden; }
+/* Team Members, exactly as the Universal Team Hub's dialog (RemyTCHB/HUB app/app.dc.html, peopleOpen), read-only:
+   the hub is where people change. Owner 2026-12-15: the same look, without the hub's company chips. */
+.tm-scrim { position: fixed; inset: 0; z-index: 45; background: rgba(10, 12, 24, 0.4); }
+.tm-dialog { position: fixed; z-index: 46; left: 50%; top: 24px; transform: translateX(-50%); width: calc(100% - 32px);
+  max-width: 1060px; max-height: calc(100vh - 48px); box-sizing: border-box; display: flex; flex-direction: column;
+  background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised); overflow: hidden; text-align: left; }
 .tm-head { display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px 12px; border-bottom: 1px solid var(--border-default); }
-.tm-head .grow, .tm-foot .grow { flex: 1; min-width: 0; }
-.tm-head h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 24px; color: var(--tchb-indigo-700); }
-.tm-head p { margin: 2px 0 0; font-size: 13px; color: var(--text-muted); }
-.tm-x { width: 40px; height: 40px; flex: none; border: none; background: transparent; border-radius: 10px; cursor: pointer; color: var(--tchb-gray-500);
-  display: flex; align-items: center; justify-content: center; }
+.tm-head > div { flex: 1; min-width: 0; }
+.tm-head h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 1.3; color: var(--tchb-indigo-700); letter-spacing: 0; }
+.tm-head p { margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.tm-x { width: 40px; height: 40px; flex: none; border: none; background: transparent; border-radius: 10px; cursor: pointer;
+  color: var(--tchb-gray-500); display: flex; align-items: center; justify-content: center; padding: 0; }
 .tm-x:hover { background: var(--tchb-gray-100); }
 .tm-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 20px 16px; }
-.tm-group { padding: 16px 0 6px; font-family: var(--font-display); font-weight: 700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tchb-red-500); }
+.tm-group { padding: 16px 0 6px; font-family: var(--font-display); font-weight: 700; font-size: 12px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--tchb-red-500); }
 .tm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 0; border-top: 1px solid var(--border-default); }
 .tm-who { display: flex; align-items: center; gap: 10px; flex: 1 1 190px; min-width: 0; }
-.avatar.tm-av { width: 40px; height: 40px; font-size: 13px; cursor: default; border: none; }
+.tm-av { width: 40px; height: 40px; flex: none; border-radius: 999px; position: relative; overflow: hidden; display: flex;
+  align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700; font-size: 13px; color: #fff;
+  background: var(--avatar-bg, var(--tchb-indigo-700)); }
+.tm-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tm-id { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.tm-id b { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--text-body); }
-.tm-id > span { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tm-loginas { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 10px; border-radius: 999px; cursor: pointer;
-  font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: #b45309; background: #fff1e0;
-  border: 1px solid rgba(180, 83, 9, 0.35); }
-.tm-loginas:hover { filter: brightness(0.96); }
-.tm-loginas[disabled] { opacity: 0.6; cursor: default; }
-.tm-loginas svg.i { width: 12px; height: 12px; }
-.tm-chip { width: 140px; padding: 8px 12px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--tchb-indigo-700);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background-color: var(--glass-bg); background-image: var(--glass-sheen);
-  border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); }
-.tm-foot { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--border-default); }
-.tm-fields { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; flex: 1 1 440px; }
-.tm-sees { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-muted); }
-.tm-see { padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 700;
-  font-size: 11px; letter-spacing: 0.04em; color: var(--text-muted); }
-.tm-see.on { background: var(--tchb-indigo-700); border-color: var(--tchb-indigo-700); color: #fff; }
-:root[data-theme='dark'] .tm-see.on { background: #756dc4; border-color: #756dc4; }
-.tm-dv { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--text-body); }
-.tm-sw { position: relative; width: 40px; height: 24px; flex: none; border-radius: 999px; background: var(--tchb-gray-300); }
-.tm-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 999px; background: #fff; }
-.tm-sw.on { background: var(--tchb-green-500); } .tm-sw.on::after { left: 19px; }
-@media (max-width: 639px) {
-  .tm { top: auto; bottom: 0; left: 0; transform: none; width: 100%; max-height: 92vh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
-  .tm-who { flex: 1 1 100%; }
-  .tm-chip { width: auto; flex: 1 1 0; text-align: center; }
-  .tm-row .tm-chip:first-of-type { margin-left: 0; }
-  .tm-fields { flex-basis: 100%; justify-content: flex-start; padding-left: 50px; }
+.tm-name { padding: 3px 0; font-family: var(--font-display); font-weight: 700; font-size: 15px; line-height: 1.3; color: var(--text-body);
+  text-transform: capitalize; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-mail { font-size: 12px; line-height: 1.4; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-login { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 10px;
+  border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 11px; line-height: 1.5;
+  letter-spacing: 0.04em; text-transform: uppercase; color: #b45309; background: #fff1e0; border: 1px solid rgba(180, 83, 9, 0.35); }
+.tm-login:hover { filter: brightness(0.96); }
+.tm-login[disabled] { opacity: 0.6; pointer-events: none; }
+.tm-pick { width: 140px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 8px 10px 8px 12px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 13px; line-height: 1.4;
+  color: var(--tchb-indigo-700); white-space: nowrap; cursor: default;
+  background-color: var(--glass-bg, rgba(255,255,255,0.55));
+  background-image: var(--glass-sheen, linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.2) 100%));
+  backdrop-filter: blur(12px) saturate(160%); -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--glass-border, rgba(255,255,255,0.85));
+  box-shadow: var(--glass-shadow, inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(17,29,44,0.06), 0 1px 2px rgba(34,29,84,0.10), 0 4px 14px rgba(34,29,84,0.10)); }
+.tm-pick span { overflow: hidden; text-overflow: ellipsis; }
+.tm-pick svg { flex: none; opacity: 0.7; }
+.tm-sees { display: flex; align-items: center; gap: 4px; }
+.tm-sees > span:first-child { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-right: 2px; }
+.tm-chip { border: 1px solid var(--border-strong); padding: 4px 8px; border-radius: 999px; font-family: var(--font-display); font-weight: 700;
+  font-size: 11px; line-height: 1.4; letter-spacing: 0.04em; background: transparent; color: var(--tchb-gray-700); }
+.tm-chip.on { background: var(--action-secondary); border-color: var(--action-secondary); color: #fff; }
+.tm-dv { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-family: var(--font-display); font-weight: 700; font-size: 12px; color: var(--text-body); }
+.tm-track { width: 36px; height: 20px; flex: none; border-radius: 999px; position: relative; background: var(--tchb-gray-300); }
+.tm-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 999px; background: #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+.tm-track.on { background: var(--action-secondary); }
+.tm-track.on::after { transform: translateX(16px); }
+.tm-foot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border-default); background: var(--surface-card); }
+.tm-last { margin-right: auto; font-size: 12px; line-height: 1.4; color: var(--text-muted); }
+.tm-close { border: 1px solid var(--border-strong); cursor: pointer; border-radius: 8px; padding: 10px 16px; font-family: var(--font-display);
+  font-weight: 700; font-size: 14px; line-height: 1.3; color: var(--tchb-indigo-700); background: var(--surface-card); }
+.tm-close:hover { background: var(--tchb-indigo-050); }
+.tm-refresh { border: none; cursor: pointer; border-radius: 8px; padding: 10px 18px; font-family: var(--font-display); font-weight: 700;
+  font-size: 14px; line-height: 1.3; color: #fff; background: var(--action-primary); }
+.tm-refresh:hover { background: var(--action-primary-hover); }
+.tm-refresh[disabled] { opacity: 0.6; cursor: default; }
+@media (max-width: 640px) {
+  .tm-dialog { top: auto; bottom: 0; left: 0; right: 0; transform: none; width: auto; max-width: none; max-height: 92vh; border-radius: 20px 20px 0 0; }
+  .tm-chip { padding: 7px 10px; font-size: 12px; }
+  .tm-foot { flex-wrap: wrap; }
+  .tm-last { flex: 1 1 100%; }
 }
 /* scrolled: only the padding slims, and the bar goes nearly solid; the logo, clock and photo keep their size */
 .header.slim { background: color-mix(in srgb, var(--surface-card) 94%, transparent); }
@@ -1047,16 +1068,29 @@ const typeLine = email => { const p = team[personOf(email)] || {}; return ROLE_L
 const initials = name => name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
 const avatarHtml = (email, cls = 'sm') => { const n = nameOf(email), ph = photoOf(email);
   return `<span class="avatar ${cls}" aria-hidden="true">${esc(initials(n))}${ph ? `<img src="${esc(ph)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`; };
-async function loadTeam() {
-  try {
-    const token = await auth.currentUser.getIdToken();
-    const r = await fetch('/api/team', { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
-    if (!r.ok) return;
-    const body = await r.json(), next = {};
-    (body.people || []).forEach(p => { if (p && p.email) next[String(p.email).toLowerCase()] = { name: p.name || '', photo: p.photo || '', role: p.role || 'member', dept: p.dept || '',
-      sees: Array.isArray(p.sees) ? p.sees : [], deptView: p.deptView === true }; });
-    if (Object.keys(next).length) { team = next; store.set('tchb-checklist-team', JSON.stringify(team)); renderAll(); }
-  } catch (e) {}
+// The team as saved here from the hub (owner 2026-12-15: it changes only when the hub's Team Members change, or when
+// Remy presses Refresh From Hub; api/team.js). Read live; until one is saved, the server asks the hub once.
+let teamSaved = null;   // { at, by } of the last refresh, for Remy's line on Team Members
+const takeTeam = body => {
+  const next = {};
+  (body.people || []).forEach(p => { if (p && p.email) next[String(p.email).toLowerCase()] = { name: p.name || '', photo: p.photo || '', role: p.role || 'member', dept: p.dept || '',
+    sees: Array.isArray(p.sees) ? p.sees : [], deptView: p.deptView === true }; });
+  teamSaved = body.at ? { at: body.at, by: body.by || '' } : teamSaved;
+  if (Object.keys(next).length) { team = next; store.set('tchb-checklist-team', JSON.stringify(team)); renderAll(); }
+};
+async function askTeam(refresh = false) {
+  const token = await auth.currentUser.getIdToken();
+  const r = await fetch('/api/team', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(refresh ? { refresh: true } : {}) });
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.error || 'The hub did not answer.');
+  takeTeam(body); return body;
+}
+let teamUnsub = null;
+function loadTeam() {
+  if (teamUnsub) teamUnsub();
+  let asked = false;
+  const ask = () => { if (!asked) { asked = true; askTeam().catch(() => {}); } };
+  teamUnsub = onSnapshot(doc(db, ...dataPath('team', 'hub')), d => { if (d.exists()) { takeTeam(d.data()); refreshTeamDialog(); } else ask(); }, ask);
 }
 
 // =============================================================== UI kit: toasts, menus, modals
@@ -1325,45 +1359,58 @@ async function swapSignIn(body) {
   await signInWithCustomToken(auth, b.token);
   location.hash = '#/'; location.reload();   // start clean as the new person
 }
-// Team Members (Managers and Admins, like the Team Hub's): the hub's whole team laid out as the hub's Team Members shows
-// it (owner 2026-12-14), without its company chips: Managers, Admins, each department, No Department; role, department,
-// the departments each person sees and Dept View. Read-only here: people are changed in the Team Hub. Login As User:
-// Remy on everyone, an Admin on Team Leaders and Members (the server checks it too), as in the hub.
-const HUB_URL = 'https://hub.totalchb.com', HUB_DEPTS = ['TC', 'DISPO', 'ACQ', 'OPS', 'FUS'];
-function openTeam() {
+// Team Members (Managers and Admins): the Team Hub's Team Members dialog exactly (owner 2026-12-15), without its company
+// chips: Managers, Admins, each department, No Department; role, department, the departments each person sees and Dept
+// View. Read-only here: people are changed in the Team Hub. Login As User: Remy on everyone, an Admin on Team Leaders and
+// Members (the server checks it too), as in the hub. Only Remy sees when the team was last refreshed, and by whom, and
+// can press Refresh From Hub.
+const HUB_DEPTS = ['TC', 'DISPO', 'ACQ', 'OPS', 'FUS'];
+const CHEVRON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+const LOGIN_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>';
+const X_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+const ET_FMT = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', month: '2-digit', day: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+const whenEt = ts => { const o = Object.fromEntries(ET_FMT.formatToParts(new Date(ts)).map(x => [x.type, x.value])); return `${o.weekday} ${o.month}/${o.day}/${o.year} ${o.hour}:${o.minute} ${o.dayPeriod} ${o.timeZoneName}`; };
+let teamDialog = null;
+function teamBody() {
   const me = currentUser.email.toLowerCase(), remy = me === ADMIN, canLoginAs = (remy || roleOf(me) === 'admin') && !impBy;
   const ks = Object.keys(team).filter(e => e.endsWith(DOMAIN)), byName = (a, b) => nameOf(a).localeCompare(nameOf(b));
   const deptOf = k => String((team[k] || {}).dept || '').toUpperCase(), byOrder = (a, b) => (roleOf(b) === 'lead') - (roleOf(a) === 'lead') || byName(a, b);
-  const depts = [...HUB_DEPTS, ...[...new Set(ks.filter(k => !isBoss(k)).map(deptOf).filter(d => d && !HUB_DEPTS.includes(d)))].sort()];
-  const groups = [['Managers', ks.filter(k => roleOf(k) === 'manager').sort(byName)], ['Admins', ks.filter(k => roleOf(k) === 'admin').sort(byName)],
-    ...depts.map(d => [d, ks.filter(k => !isBoss(k) && deptOf(k) === d).sort(byOrder)]),
-    ['No Department', ks.filter(k => !isBoss(k) && !deptOf(k)).sort(byName)]].filter(g => g[1].length);
+  const groups = [['Managers', ks.filter(k => roleOf(k) === 'manager')], ['Admins', ks.filter(k => roleOf(k) === 'admin')],
+    ...HUB_DEPTS.map(d => [d, ks.filter(k => !isBoss(k) && deptOf(k) === d).sort(byOrder)]),
+    ['No Department', ks.filter(k => !isBoss(k) && !HUB_DEPTS.includes(deptOf(k))).sort(byName)]].filter(g => g[1].length);
   const asOk = k => canLoginAs && k !== ADMIN && k !== me && (remy || !isBoss(k));
-  const fields = k => { const p = team[k] || {}, r = roleOf(k);
-    if (isBoss(k)) return `<span class="tm-chip">${esc(ROLE_LABEL[r])}</span>`;
-    return `<span class="tm-chip">${esc(ROLE_LABEL[r])}</span><span class="tm-chip">${esc(deptOf(k) || 'No Dept')}</span>
-      <span class="tm-sees">Sees ${HUB_DEPTS.map(d => `<span class="tm-see${(p.sees || []).includes(d) ? ' on' : ''}">${d}</span>`).join('')}</span>
-      <span class="tm-dv"><span class="tm-sw${p.deptView ? ' on' : ''}" role="img" aria-label="Dept View ${p.deptView ? 'on' : 'off'}"></span>Dept View</span>`; };
-  const row = k => `<div class="tm-row">
-      <div class="tm-who">${avatarHtml(k, 'tm-av')}<div class="tm-id"><b>${esc(nameOf(k))}</b><span>${esc(k)}</span>
-        ${asOk(k) ? `<button type="button" class="tm-loginas" data-as="${esc(k)}" title="Sign in as this person to see and work in TC Checklist from their view">${icon('logout', 'sm')}Login As User</button>` : ''}</div></div>
-      <div class="tm-fields">${fields(k)}</div></div>`;
-  const scrim = document.createElement('div'); scrim.className = 'tm-scrim';
-  scrim.innerHTML = `<div class="tm" role="dialog" aria-modal="true" aria-label="Team Members">
-    <div class="tm-head"><div class="grow"><h2>Team Members</h2>
-      <p>The team as the Team Hub's Team Members shows it: roles, departments, the departments each person sees and Dept View. To change them, use Team Members in the Team Hub.${canLoginAs ? ' Login As User lets you see and work in TC Checklist from someone\'s view.' : ''}</p></div>
-      <button type="button" class="tm-x" data-tm-close title="Close" aria-label="Close">${icon('x', 'sm')}</button></div>
-    <div class="tm-body">${groups.length ? groups.map(([g, rows]) => `<div class="tm-group">${esc(g)}</div>` + rows.map(row).join('')).join('')
-      : '<p class="hint">No team names yet. They come from the Team Hub.</p>'}</div>
-    <div class="tm-foot"><a class="btn outline sm" href="${HUB_URL}" target="_blank" rel="noopener">${icon('ext', 'sm')}Edit In Team Hub</a><span class="grow"></span>
-      <button type="button" class="btn secondary sm" data-tm-close>Close</button></div></div>`;
-  document.body.appendChild(scrim);
-  const close = () => { scrim.remove(); document.removeEventListener('keydown', keys); };
-  const keys = e => { if (e.key === 'Escape' && !document.querySelector('.modal-scrim')) close(); };
-  document.addEventListener('keydown', keys);
-  scrim.addEventListener('click', e => { if (e.target === scrim) close(); });
-  scrim.querySelectorAll('[data-tm-close]').forEach(b => b.onclick = close);
-  scrim.querySelectorAll('[data-as]').forEach(b => b.onclick = async () => {
+  const pick = (label, text) => `<span class="tm-pick" aria-label="${label}"><span>${esc(text)}</span>${CHEVRON}</span>`;
+  const row = k => { const p = team[k] || {}, n = nameOf(k), ph = p.photo || '';
+    return `<div class="tm-row">
+      <div class="tm-who"><span class="tm-av">${esc(initials(n))}${ph ? `<img src="${esc(ph)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
+        <div class="tm-id"><span class="tm-name">${esc(n)}</span><span class="tm-mail">${esc(k)}</span>
+        ${asOk(k) ? `<button type="button" class="tm-login" data-as="${esc(k)}" title="Sign in as this person to see and work in TC Checklist from their view">${LOGIN_SVG}<span>Login As User</span></button>` : ''}</div></div>
+      ${pick('Role', ROLE_LABEL[roleOf(k)])}
+      ${isBoss(k) ? '' : `${pick('Main department', deptOf(k) || 'No Dept')}
+        <span class="tm-sees" role="group" aria-label="Departments they see in Team" title="Departments they see in Team"><span>Sees</span>${HUB_DEPTS.map(d => `<span class="tm-chip${(p.sees || []).includes(d) ? ' on' : ''}">${d}</span>`).join('')}</span>
+        <span class="tm-dv" role="switch" aria-checked="${!!p.deptView}" aria-disabled="true" title="Show their departments' tasks in Team, as well as their own"><span class="tm-track${p.deptView ? ' on' : ''}"></span>Dept View</span>`}
+    </div>`; };
+  return groups.length ? groups.map(([g, rows]) => `<div class="tm-group">${esc(g)}</div>` + rows.map(row).join('')).join('')
+    : '<p class="hint">No team names yet. They come from the Team Hub.</p>';
+}
+function teamFoot() {
+  const remy = currentUser.email.toLowerCase() === ADMIN && !impBy;
+  return (remy ? `<span class="tm-last">${teamSaved && teamSaved.at ? 'Last refreshed ' + esc(whenEt(teamSaved.at)) + ' by ' + esc(teamSaved.by || 'Universal Team Hub') : 'Not refreshed yet'}</span>` : '')
+    + '<button type="button" class="tm-close" data-tm-close>Close</button>'
+    + (remy ? '<button type="button" class="tm-refresh" data-tm-refresh>Refresh From Hub</button>' : '');
+}
+function wireTeam() {
+  const wrap = teamDialog; if (!wrap) return;
+  const me = currentUser.email.toLowerCase();
+  wrap.querySelectorAll('[data-tm-close]').forEach(b => b.onclick = wrap.close);
+  const rf = wrap.querySelector('[data-tm-refresh]');
+  if (rf) rf.onclick = async () => {
+    rf.disabled = true; rf.textContent = 'Refreshing…';
+    try { const b = await askTeam(true); toast('Team refreshed from the hub: ' + (b.people || []).length + ' people.'); }
+    catch (e) { toast(e.message, { error: true }); }
+    refreshTeamDialog();
+  };
+  wrap.querySelectorAll('[data-as]').forEach(b => b.onclick = async () => {
     const k = b.dataset.as, n = nameOf(k);
     const ok = await modal({ title: 'Login As ' + n + '?', confirm: 'Login As ' + n.split(' ')[0],
       body: `<p>You will see and work in TC Checklist exactly as ${esc(n)} does. Anything you change is saved as them, noted "via ${esc(nameOf(me).split(' ')[0])}". Use <b>Back To ${esc(nameOf(me).split(' ')[0])}</b> at the top to come back.</p>` });
@@ -1371,6 +1418,27 @@ function openTeam() {
     b.disabled = true; b.lastChild.textContent = 'Signing In…';
     try { await swapSignIn({ email: k }); } catch (e) { b.disabled = false; b.lastChild.textContent = 'Login As User'; toast(e.message || 'Could not sign in as them.', { error: true }); }
   });
+}
+function refreshTeamDialog() {
+  if (!teamDialog) return;
+  teamDialog.querySelector('.tm-body').innerHTML = teamBody();
+  teamDialog.querySelector('.tm-foot').innerHTML = teamFoot();
+  wireTeam();
+}
+function openTeam() {
+  if (teamDialog) teamDialog.close();
+  const wrap = document.createElement('div'); wrap.className = 'tm-wrap';
+  wrap.innerHTML = `<div class="tm-scrim"></div><div class="tm tm-dialog" role="dialog" aria-modal="true" aria-label="Team Members">
+    <div class="tm-head"><div><h2>Team Members</h2><p>Roles, main department, the departments each person sees in Team and the department toggle.</p></div>
+      <button type="button" class="tm-x" data-tm-close title="Close" aria-label="Close">${X_SVG}</button></div>
+    <div class="tm-body"></div><div class="tm-foot"></div></div>`;
+  document.body.appendChild(wrap);
+  const keys = e => { if (e.key === 'Escape' && !document.querySelector('.modal-scrim')) wrap.close(); };
+  wrap.close = () => { wrap.remove(); document.removeEventListener('keydown', keys); if (teamDialog === wrap) teamDialog = null; };
+  document.addEventListener('keydown', keys);
+  wrap.querySelector('.tm-scrim').onclick = wrap.close;
+  teamDialog = wrap;
+  refreshTeamDialog();
 }
 $('imp-back').onclick = async () => {
   const b = $('imp-back'); if (b.disabled) return; b.disabled = true; b.textContent = 'Switching Back…';
