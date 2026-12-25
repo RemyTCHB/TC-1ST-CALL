@@ -468,6 +468,58 @@ await (async () => {
 })();
 
 // ---------------------------------------------------------------- Login As User (Remy only, like the Team Hub)
+console.log('\nGlass controls (docs/GLASS-UI.md in the Team Hub)');
+await (async () => {
+  const addr = '7 Glass Sample Ln, Exampleton FL 33070', id = safeId(addr);
+  await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), CL(id)), { ...legacyRecord(), address: addr }); });
+  const G = await openApp(browser, 'morgan.manager@totalchb.com'), p = G.page;
+  await p.waitForFunction(i => window.__TC_MAP && document.querySelector(`.prop-card[data-id="${CSS.escape(i)}"]`), id, { timeout: 15000 }); await p.evaluate(i => { location.hash = "#/p/" + encodeURIComponent(i); }, id); await p.waitForSelector('#view-check:not([hidden])');
+  await check('the kit loads once (glass.css and glass.js), and the property page uses its classes', async () => {
+    assert.equal(await p.evaluate(() => typeof window.Glass), 'object');
+    assert.equal(await p.evaluate(() => document.querySelectorAll('link[href="glass.css"]').length + document.querySelectorAll('script[src="glass.js"]').length), 2);
+    assert.ok(await p.evaluate(() => document.getElementById('view-check').classList.contains('glass')));
+    for (const b of ['nav-prev', 'nav-jump', 'nav-next', 'status-btn', 'activity-btn', 'print-btn', 'expand-btn', 'collapse-btn', 'delete-btn'])
+      assert.ok(await p.evaluate(x => document.getElementById(x).classList.contains('g-btn'), b), b + ' is a glass button');
+    assert.ok(await p.evaluate(() => document.getElementById('status-btn').classList.contains('g-indigo')));
+    assert.ok(await p.evaluate(() => document.getElementById('delete-btn').classList.contains('g-danger')));
+    assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('[data-ans="0"]')).paddingRight), '44px', 'the answer box keeps room for its link button');
+  });
+  await check('a title becomes a glass tip on hover, and goes back afterwards', async () => {
+    await p.hover('#nav-jump'); await p.waitForSelector('.g-tip:popover-open', { timeout: 3000 });
+    assert.equal(await p.textContent('.g-tip'), 'Jump to another property');
+    await p.mouse.move(5, 5); await p.waitForTimeout(100);
+    assert.equal(await p.getAttribute('#nav-jump', 'title'), 'Jump to another property');
+  });
+  await check('menus: the glass list, arrows and Home / End move through it, Escape closes it and returns to the button', async () => {
+    await p.click('#status-btn'); await p.waitForSelector('.menu.g-pop');
+    const items = await p.$$eval('.menu .g-item', b => b.map(x => x.textContent.trim()));
+    assert.ok(items.length >= 2, 'status menu has items');
+    await p.keyboard.press('ArrowDown'); assert.equal(await p.evaluate(() => document.activeElement.textContent.trim()), items[0]);
+    await p.keyboard.press('ArrowDown'); assert.equal(await p.evaluate(() => document.activeElement.textContent.trim()), items[1]);
+    await p.keyboard.press('End'); assert.equal(await p.evaluate(() => document.activeElement.textContent.trim()), items[items.length - 1]);
+    await p.keyboard.press('Home'); assert.equal(await p.evaluate(() => document.activeElement.textContent.trim()), items[0]);
+    await p.keyboard.press('Escape'); assert.equal(await p.$('.menu'), null); assert.equal(await p.evaluate(() => document.activeElement.id), 'status-btn');
+  });
+  await check('windows: the glass window; marking Cancelled starts on Cancel; Escape cancels it and nothing changes', async () => {
+    await p.click('#status-btn'); await p.click('[data-st="cancelled"]'); await p.waitForSelector('.modal.g-window');
+    assert.ok(await p.evaluate(() => document.querySelector('.modal-scrim').classList.contains('g-backdrop')));
+    assert.ok(await p.evaluate(() => document.querySelector('[data-m-ok]').classList.contains('g-primary')), 'the red button confirms a removal');
+    await p.waitForFunction(() => document.activeElement && document.activeElement.hasAttribute('data-m-cancel'), null, { timeout: 2000 });
+    await p.keyboard.press('Escape'); await p.waitForSelector('.modal', { state: 'detached' });
+    assert.equal((await read(id)).status, undefined, 'still Open');
+  });
+  await check('a window\'s error sits under its field in red and clears as you type', async () => {
+    await p.click('#delete-btn'); await p.waitForSelector('.modal [data-m-input]');
+    await p.fill('[data-m-input]', 'not-it'); await p.click('[data-m-ok]'); await p.waitForSelector('.modal .g-error:not([hidden])');
+    assert.ok(await p.evaluate(() => document.querySelector('[data-m-input]').classList.contains('g-invalid')));
+    await p.type('[data-m-input]', 'x'); assert.ok(await p.isHidden('.modal .g-error'));
+    assert.ok(!(await p.evaluate(() => document.querySelector('[data-m-input]').classList.contains('g-invalid'))));
+    await p.click('[data-m-cancel]'); assert.ok(await read(id), 'nothing deleted');
+  });
+  await check('no console errors with the glass controls', () => { const errs = G.errors.filter(e => !/ERR_FAILED|net::|Failed to load resource/.test(e)); assert.deepEqual(errs, []); });
+  await G.context.close();
+})();
+
 console.log('\nLogin As User (Remy only)');
 await (async () => {
   const REMY = 'systems@totalchb.com', ALEX = 'alex.tester@totalchb.com', ADDR = '77 Login Sample Rd, Exampleton FL 33077', id = safeId(ADDR);
