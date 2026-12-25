@@ -66,6 +66,24 @@ It slims when scrolled, and the Open / Closed / Cancelled tabs line pins under i
 themes and all three roles, with made-up data: `cd tests && node run.mjs header-shots.mjs` (`VERBOSE=1` shows the
 emulator output).
 
+## Glass Controls
+
+Buttons, menus, windows, fields and tips follow the Team Hub's glass standard
+([`docs/GLASS-UI.md`](https://github.com/RemyTCHB/HUB/blob/main/docs/GLASS-UI.md) in the Hub).
+`glass.css` and `glass.js` are copied **unchanged** from the Hub's `docs/app-kit/`. To update them, copy the Hub's
+files over these two; don't edit them here. `index.html` loads its own styles first, then `glass.css`.
+`<html>` has `class="glass"`, so every field and `title` tip takes the glass look. The header (logo, Live clock,
+Active, theme switch, photo), cards, rings and progress bars stay as they are, as on the Hub.
+
+- Team Members and Help are TC's own windows too: Team Members uses `g-window`. Help copies the window look without the
+  class, so the guide's own headings and paragraphs keep their spacing.
+- TC's own menus (`openMenu`) and windows (`modal`) keep their code, with the kit's `g-pop`, `g-item`, `g-window`
+  and `g-backdrop` look. Menus take arrows, Home, End and a first letter. Escape closes a list before its window,
+  and a question that removes something starts on Cancel.
+- TC's messages keep their own code, because they stack, can stay up and show errors in red, with the glass message
+  look.
+- Screenshots: `cd tests && node run.mjs glass-shots.mjs` (made-up data, `tests/out/glass/`).
+
 ## Team Members And Login As User
 
 Like the Team Hub: the photo menu has **Team Members** for Managers and Admins: the hub's whole team, laid out as the

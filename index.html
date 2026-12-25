@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="glass">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -138,7 +138,7 @@ svg.i.lg { width: 22px; height: 22px; }
 .gate .logo-mark { height: 72px; }
 .gate h2 { font-weight: 800; font-size: 28px; }
 .gate p { margin: 0; font-size: 15px; color: var(--text-muted); }
-.gate .btn { width: 100%; }
+.gate .g-btn { width: 100%; }
 .gate .err { color: var(--status-error); font-weight: 700; font-size: 14px; }
 
 /* ---------------------------------------------------------------- header (hub layout) */
@@ -162,33 +162,28 @@ svg.i.lg { width: 22px; height: 22px; }
 /* moving between properties on the checklist page */
 .nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .prop-nav { display: flex; align-items: center; gap: 6px; margin-left: auto; }
-.prop-nav .btn[disabled] { opacity: 0.4; }
 #nav-pos { font-variant-numeric: tabular-nums; }
 svg.i.flip { transform: scaleX(-1); }
 .menu.jump { width: 420px; padding-top: 8px; }
-.menu.jump .input { margin: 0 4px 6px; width: calc(100% - 8px); font-size: 15px; padding: 9px 12px; }
+.menu.jump .input { flex: none; margin: 0 0 6px; width: 100%; }
 .jump-list { max-height: min(360px, 55vh); overflow-y: auto; }
-.menu.jump .jump-list > button { display: flex; align-items: center; gap: 10px; width: 100%; border: none; cursor: pointer; text-align: left; padding: 8px 10px;
-  border-radius: 9px; background: transparent; color: var(--text-body); }
-.menu.jump .jump-list > button:hover, .menu.jump .jump-list > button:focus-visible { background: var(--glass-hover); outline: none; }
-.menu.jump .jump-list > button[aria-current='true'] { background: var(--tchb-indigo-050); }
+.menu.jump .jump-list > .g-item[aria-current='true'] { background: var(--g-tint); }
 .menu.jump .jump-list .ring { width: 36px; height: 36px; } .menu.jump .jump-list .ring b { width: 28px; height: 28px; font-size: 10px; }
 .menu.jump .jump-list .addr { flex: 1; min-width: 0; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--tchb-indigo-700); overflow-wrap: anywhere; }
 .menu.jump .muted { padding: 10px 12px; }
 /* Team Members, exactly as the Universal Team Hub's dialog (RemyTCHB/HUB app/app.dc.html, peopleOpen), read-only:
    the hub is where people change. Owner 2026-12-15: the same look, without the hub's company chips. */
-.tm-scrim { position: fixed; inset: 0; z-index: 45; background: rgba(10, 12, 24, 0.4); }
+.tm-scrim { position: fixed; inset: 0; z-index: 45; }
+/* the look is glass.css's .g-window (and .g-backdrop on the shade); this only places it */
 .tm-dialog { position: fixed; z-index: 46; left: 50%; top: 24px; transform: translateX(-50%); width: calc(100% - 32px);
-  max-width: 1060px; max-height: calc(100vh - 48px); box-sizing: border-box; display: flex; flex-direction: column;
-  background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-raised); overflow: hidden; text-align: left; }
+  max-width: 1060px; max-height: calc(100vh - 48px); box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; text-align: left; }
+.tm-dialog.g-window { width: calc(100% - 32px); max-height: calc(100vh - 48px); padding: 0; overflow: hidden; animation: g-fade .16s ease-out; }
+.tm-dialog.g-window h2 { margin: 0; } .tm-dialog.g-window .tm-head p { margin: 2px 0 0; } .tm-dialog.g-window .tm-body p { margin: 0; }
 .tm-head { display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px 12px; border-bottom: 1px solid var(--border-default); }
 .tm-head > div { flex: 1; min-width: 0; }
 .tm-head h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 1.3; color: var(--tchb-indigo-700); letter-spacing: 0; }
 .tm-head p { margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
-.tm-x { width: 40px; height: 40px; flex: none; border: none; background: transparent; border-radius: 10px; cursor: pointer;
-  color: var(--tchb-gray-500); display: flex; align-items: center; justify-content: center; padding: 0; }
-.tm-x:hover { background: var(--tchb-gray-100); }
+.tm-x { flex: none; }
 .tm-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 20px 16px; }
 .tm-group { padding: 16px 0 6px; font-family: var(--font-display); font-weight: 700; font-size: 12px; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--tchb-red-500); }
@@ -202,11 +197,7 @@ svg.i.flip { transform: scaleX(-1); }
 .tm-name { padding: 3px 0; font-family: var(--font-display); font-weight: 700; font-size: 15px; line-height: 1.3; color: var(--text-body);
   text-transform: capitalize; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tm-mail { font-size: 12px; line-height: 1.4; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tm-login { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 10px;
-  border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 11px; line-height: 1.5;
-  letter-spacing: 0.04em; text-transform: uppercase; color: #b45309; background: #fff1e0; border: 1px solid rgba(180, 83, 9, 0.35); }
-.tm-login:hover { filter: brightness(0.96); }
-.tm-login[disabled] { opacity: 0.6; pointer-events: none; }
+.tm-login { align-self: flex-start; margin-top: 4px; }
 .tm-pick { width: 140px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 6px;
   padding: 8px 10px 8px 12px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 13px; line-height: 1.4;
   color: var(--tchb-indigo-700); white-space: nowrap; cursor: default;
@@ -228,17 +219,11 @@ svg.i.flip { transform: scaleX(-1); }
   box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
 .tm-track.on { background: var(--action-secondary); }
 .tm-track.on::after { transform: translateX(16px); }
-.tm-foot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border-default); background: var(--surface-card); }
+.tm-foot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border-default); }
 .tm-last { margin-right: auto; font-size: 12px; line-height: 1.4; color: var(--text-muted); }
-.tm-close { border: 1px solid var(--border-strong); cursor: pointer; border-radius: 8px; padding: 10px 16px; font-family: var(--font-display);
-  font-weight: 700; font-size: 14px; line-height: 1.3; color: var(--tchb-indigo-700); background: var(--surface-card); }
-.tm-close:hover { background: var(--tchb-indigo-050); }
-.tm-refresh { border: none; cursor: pointer; border-radius: 8px; padding: 10px 18px; font-family: var(--font-display); font-weight: 700;
-  font-size: 14px; line-height: 1.3; color: #fff; background: var(--action-primary); }
-.tm-refresh:hover { background: var(--action-primary-hover); }
-.tm-refresh[disabled] { opacity: 0.6; cursor: default; }
+/* Close and Refresh From Hub are glass buttons (g-btn; Refresh is the one red one) */
 @media (max-width: 640px) {
-  .tm-dialog { top: auto; bottom: 0; left: 0; right: 0; transform: none; width: auto; max-width: none; max-height: 92vh; border-radius: 20px 20px 0 0; }
+  .tm-dialog, .tm-dialog.g-window { top: auto; bottom: 0; left: 0; right: 0; transform: none; width: auto; max-width: none; max-height: 92vh; border-radius: 20px 20px 0 0; }
   .tm-chip { padding: 7px 10px; font-size: 12px; }
   .tm-foot { flex-wrap: wrap; }
   .tm-last { flex: 1 1 100%; }
@@ -275,7 +260,7 @@ svg.i.flip { transform: scaleX(-1); }
 .sync-head b { font-family: var(--font-display); font-size: 15px; color: var(--tchb-indigo-700); }
 .menu.sync p { margin: 0; padding: 2px 12px 6px; font-size: 13px; line-height: 1.45; color: var(--text-body); overflow-wrap: anywhere; }
 .menu.sync p.saved { padding: 0 12px 8px; font-size: 12px; color: var(--text-muted); }
-.menu.sync .btn { margin: 2px 8px 6px; width: calc(100% - 16px); }
+.menu.sync .g-btn { margin: 2px 6px 6px; width: calc(100% - 12px); }
 .pill-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px;
   cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--tchb-indigo-700); white-space: nowrap; }
 .pill-btn .count { min-width: 24px; height: 22px; padding: 0 7px; border-radius: 999px; display: inline-flex; align-items: center;
@@ -315,32 +300,13 @@ h1.page-title { text-align: center; font-size: 44px; line-height: 1.1; }
 h1.title { font-weight: 800; font-size: 40px; line-height: 1.15; color: var(--tchb-indigo-700); overflow-wrap: anywhere; }
 .lede { margin: 0; font-size: 16px; color: var(--text-muted); }
 .card { background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
-.btn { border: 1px solid transparent; cursor: pointer; border-radius: var(--radius-md); padding: 11px 20px;
-  font-family: var(--font-display); font-weight: 700; font-size: 15px; display: inline-flex; align-items: center;
-  justify-content: center; gap: 8px; white-space: nowrap; transition: background 160ms var(--ease-out), transform 120ms var(--ease-out);
-  text-decoration: none; color: inherit; background: transparent; }
-.btn:active { transform: scale(0.98); }
-.btn[disabled] { opacity: 0.5; cursor: default; }
-.btn.primary { background: var(--action-primary); color: #fff; box-shadow: var(--shadow-button); }
-.btn.primary:hover:not([disabled]) { background: var(--action-primary-hover); }
-.btn.secondary { background: var(--action-secondary); color: #fff; box-shadow: var(--shadow-button); }
-:root[data-theme='dark'] .btn.secondary { color: #fff; }
-.btn.outline { background: var(--surface-card); color: var(--tchb-indigo-700); border-color: var(--border-strong); border-radius: 999px; }
-.btn.outline:hover { background: var(--surface-accent-tint); }
-.btn.ghost { color: var(--tchb-indigo-700); border-radius: 999px; }
-.btn.ghost:hover { background: var(--glass-hover); }
-.btn.danger { color: var(--tchb-red-500); }
-.btn.danger:hover { background: var(--tchb-red-050); }
-.btn.sm { padding: 8px 14px; font-size: 14px; }
-.btn.pill { border-radius: 999px; }
 .link-btn { border: none; background: none; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 14px;
   color: var(--tchb-indigo-700); padding: 8px 12px 8px 6px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px;
   align-self: flex-start; text-decoration: none; }
 .link-btn:hover { background: var(--glass-hover); }
-.input { width: 100%; padding: 11px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-strong);
-  background: var(--surface-card); font-size: 16px; min-width: 0; }
-.input:focus { outline: none; border-color: var(--tchb-indigo-500); box-shadow: var(--focus-ring); }
-.input:disabled, .input[readonly] { background: var(--surface-subtle); }
+/* fields take glass.css's look (html has class="glass"); this places them and marks view-only ones */
+.input { width: 100%; min-width: 0; }
+.glass :is(input, textarea).input:is(:disabled, [readonly]) { background-color: var(--surface-subtle); }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field > span { font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--tchb-indigo-700); }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-family: var(--font-display);
@@ -377,9 +343,10 @@ h1.title { font-weight: 800; font-size: 40px; line-height: 1.15; color: var(--tc
 .stat b { font-family: var(--font-display); font-weight: 800; font-size: 32px; line-height: 1; color: var(--tchb-indigo-700); font-variant-numeric: tabular-nums; }
 .stats .stat > b { font-size: 32px; }
 /* the tabs line is the page's main control: bigger tabs, numbers and ring */
-.tabs-line .seg { padding: 5px; }
-.tabs-line .seg button { padding: 11px 22px; font-size: 17px; }
-.tabs-line .seg button .n { font-size: 14px; }
+/* the tabs are glass.css's .g-tabs.g-main; only their size (bigger, as asked) is set here */
+.tabs-line .g-tabs { padding: 5px; max-width: 100%; }
+.tabs-line .g-tabs > button { min-height: 44px; padding: 0 22px; font-size: 17px; white-space: nowrap; }
+.tabs-line .g-tabs .n { font-family: var(--font-body); font-weight: 700; font-size: 14px; opacity: 0.75; }
 .stats { gap: 36px; }
 .stats .ring { width: 68px; height: 68px; } .stats .ring b { width: 54px; height: 54px; font-size: 16px; }
 .stat.ring-stat { flex-direction: row; gap: 10px; text-align: left; }
@@ -395,7 +362,7 @@ h1.title .accent { color: var(--tchb-red-500); }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .search { position: relative; flex: 1 1 280px; min-width: 0; }
 .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
-.search input { padding-left: 42px; border-radius: 999px; }
+.glass .search input.input { padding-left: 42px; border-radius: 999px; }
 .list { display: flex; flex-direction: column; gap: 12px; }
 .prop-card { padding: 16px 18px 16px 22px; display: flex; align-items: center; gap: 18px; cursor: pointer; position: relative; overflow: hidden;
   transition: transform 140ms var(--ease-out), box-shadow 180ms var(--ease-out), border-color 180ms var(--ease-out); animation: fadeUp 260ms var(--ease-out) both; }
@@ -465,7 +432,7 @@ h1.title .accent { color: var(--tchb-red-500); }
 .q-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .q-text { font-family: var(--font-display); font-weight: 700; font-size: 16px; line-height: 1.35; color: var(--tchb-indigo-700); overflow-wrap: anywhere; }
 .ans-wrap { position: relative; }
-textarea.ans { display: block; resize: none; overflow: hidden; min-height: 44px; line-height: 1.45; padding-right: 44px; font-size: 15px; }
+.glass textarea.ans[data-plain] { display: block; resize: none; overflow: hidden; min-height: 44px; line-height: 1.45; padding-right: 44px; font-size: 15px; }
 .ans-link { position: absolute; right: 6px; top: 6px; width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center;
   justify-content: center; color: var(--tchb-indigo-700); }
 .ans-link:hover { background: var(--glass-hover); }
@@ -473,19 +440,16 @@ textarea.ans { display: block; resize: none; overflow: hidden; min-height: 44px;
 .escrow label { position: relative; display: block; }
 .escrow label span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-family: var(--font-display);
   font-weight: 700; font-size: 13px; color: var(--text-muted); pointer-events: none; }
-.escrow input { padding-left: 64px; font-size: 15px; }
+.glass .escrow input.input { padding-left: 64px; font-size: 15px; }
 .sec-note { margin: 14px 0 4px; }
 
 /* ---------------------------------------------------------------- menus, popovers, modals, toasts */
 .scrim { position: fixed; inset: 0; z-index: 50; }
+/* the look is glass.css's .g-pop and .g-item; this only places the list */
 .menu { position: fixed; z-index: 51; min-width: 220px; max-width: calc(100vw - 16px); max-height: min(440px, calc(100vh - 16px)); overflow-y: auto;
-  padding: 6px; border-radius: 14px; display: flex; flex-direction: column; gap: 2px; background-color: var(--menu-bg); background-image: var(--menu-sheen);
-  backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border: 1px solid var(--glass-border); box-shadow: var(--menu-shadow); }
+  display: flex; flex-direction: column; gap: 2px; }
 .menu.pop { width: 340px; }
-.menu > button, .menu > a { display: flex; align-items: center; gap: 10px; width: 100%; border: none; cursor: pointer; text-align: left; padding: 9px 12px;
-  border-radius: 9px; font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--tchb-indigo-700); background: transparent; text-decoration: none; }
-.menu > button:hover, .menu > a:hover { background: var(--glass-hover); }
-.menu > button.danger { color: var(--tchb-red-500); }
+.menu > .g-item.danger { color: var(--status-error); }
 .menu hr { border: none; border-top: 1px solid var(--glass-divider); margin: 4px 6px; width: auto; }
 .menu .label { padding: 8px 12px 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); font-family: var(--font-display); }
 .menu .row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 9px; }
@@ -495,25 +459,27 @@ textarea.ans { display: block; resize: none; overflow: hidden; min-height: 44px;
 .menu .row .dev { display: flex; gap: 6px; color: var(--tchb-gray-300); }
 .menu .row .dev .on { color: var(--tchb-green-600); }
 .menu .muted { padding: 10px 12px; font-size: 13px; color: var(--text-muted); }
-.modal-scrim { position: fixed; inset: 0; z-index: 60; background: rgba(20, 18, 40, 0.38); display: flex; align-items: center; justify-content: center; padding: 16px; }
-.modal { width: 100%; max-width: 520px; max-height: calc(100vh - 32px); overflow-y: auto; padding: 26px; display: flex; flex-direction: column; gap: 14px;
-  background: var(--surface-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-raised); border: 1px solid var(--border-default); }
+.modal-scrim { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+/* the look is glass.css's .g-window; this only places it and spaces its contents */
+.modal { width: 100%; max-width: 520px; max-height: calc(100vh - 32px); overflow-y: auto; padding: 26px; display: flex; flex-direction: column; gap: 14px; }
+.modal.g-window { width: 100%; animation: g-win .22s cubic-bezier(.2, .9, .3, 1.1); }
+.modal.g-window h2, .modal.g-window p { margin: 0; }
 .modal h2 { font-size: 24px; font-weight: 800; }
 .modal p { margin: 0; color: var(--text-body); }
 .modal .hint { font-size: 13px; color: var(--text-muted); }
-.modal .err { font-size: 13px; color: var(--status-error); font-weight: 700; }
+.modal .g-error { margin: 0; }
 .modal .actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
 .switch-row { display: flex; align-items: center; gap: 12px; font-size: 14px; }
-.switch { position: relative; width: 44px; height: 26px; flex: none; border-radius: 999px; border: none; cursor: pointer; background: var(--tchb-gray-300); padding: 0; }
-.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 999px; background: #fff; box-shadow: var(--shadow-button); transition: transform 160ms var(--ease-out); }
-.switch[aria-checked='true'] { background: var(--tchb-indigo-500); }
-.switch[aria-checked='true']::after { transform: translateX(18px); }
 .toasts { position: fixed; z-index: 80; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; align-items: center; width: max-content; max-width: calc(100vw - 32px); }
-.toast { padding: 12px 18px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: #fff;
-  background: var(--tchb-indigo-700); box-shadow: var(--shadow-raised); display: flex; align-items: center; gap: 12px; }
-:root[data-theme='dark'] .toast { background: #756dc4; }
+/* the glass message look (glass.css's .g-toast), kept on TC's own messages: they stack, can stay up, and errors stay red */
+.toast { padding: 11px 22px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 15px; line-height: 1.35; color: #fff;
+  display: flex; align-items: center; gap: 14px; border: 1px solid var(--glass-border); background: var(--g-dark);
+  box-shadow: var(--g-float); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); animation: g-up-toast .28s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes g-up-toast { from { opacity: 0; transform: translateY(16px) scale(.96); } }
 .toast.err { background: var(--status-error); }
-.toast button { border: none; background: rgba(255, 255, 255, 0.2); color: #fff; border-radius: 999px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+.toast button { min-height: 34px; margin: -4px -12px -4px 0; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.2); color: #fff; font: inherit; cursor: pointer; }
+.toast button:hover { filter: brightness(1.2); }
+@media (max-width: 700px) { .toast { border-radius: 18px; } .toasts { bottom: calc(24px + env(safe-area-inset-bottom)); } }
 .spin { width: 16px; height: 16px; border-radius: 999px; border: 2px solid currentColor; border-right-color: transparent; animation: spin 0.8s linear infinite; flex: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .log-row { display: flex; gap: 10px; padding: 8px 12px; align-items: flex-start; }
@@ -524,13 +490,12 @@ textarea.ans { display: block; resize: none; overflow: hidden; min-height: 44px;
 .menu .row .who .type, .me-row .who .type { font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tchb-red-500); }
 /* the photo menu (the hub's): 16px indigo line icons, Baloo 14px bold items; on phones a Light / Dark switch on top */
 .menu.acct { width: 300px; }
-.menu.acct > button { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--tchb-indigo-700); }
 .menu.acct > button .grow { flex: 1; }
 .menu.acct > button .cnt { min-width: 24px; height: 22px; padding: 0 7px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
   background: var(--tchb-green-050); color: var(--tchb-green-600); font-size: 13px; }
-.menu .theme-words { margin: 4px 4px 6px; background-color: var(--tchb-gray-100); }
-.menu .theme-words button { flex: 1 1 0; justify-content: center; padding: 8px 12px; }
-.menu .theme-words button[aria-pressed='true'], .seg.theme button[aria-pressed='true'] { background: var(--tchb-indigo-700); color: #fff; }
+.menu .theme-words { display: flex; flex: none; margin: 4px 4px 6px; }
+.menu .theme-words > button { flex: 1 1 0; justify-content: center; }
+.seg.theme button[aria-pressed='true'] { background: var(--tchb-indigo-700); color: #fff; }
 /* My Settings */
 .me-row { display: flex; align-items: center; gap: 12px; }
 .me-row .avatar { width: 48px; height: 48px; font-size: 16px; cursor: default; }
@@ -538,15 +503,15 @@ textarea.ans { display: block; resize: none; overflow: hidden; min-height: 44px;
 .me-row .who b { font-family: var(--font-display); font-size: 16px; color: var(--text-body); }
 .me-row .who span { font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; }
 .help-scrim { padding: 24px; }
-.help-panel { width: 100%; max-width: 1120px; height: min(860px, calc(100vh - 48px)); display: flex; flex-direction: column; background: var(--surface-card);
-  border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-raised); overflow: hidden; }
+/* glass.css's window look (as .g-window), kept off the class so the guide's own headings and paragraphs keep their spacing */
+.help-panel { width: 100%; max-width: 1120px; height: min(860px, calc(100vh - 48px)); display: flex; flex-direction: column; overflow: hidden;
+  background: color-mix(in srgb, var(--surface-card) 91%, transparent); border: 1px solid var(--glass-border); border-radius: 22px; box-shadow: var(--g-float);
+  -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%); animation: g-win .22s cubic-bezier(.2, .9, .3, 1.1); }
 .help-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 24px 14px; border-bottom: 1px solid var(--border-default); }
 .help-head h2 { font-size: 24px; font-weight: 800; margin-top: 2px; }
 .help-head .hint { margin: 2px 0 0; font-size: 13px; color: var(--text-muted); }
 .help-acts { display: flex; align-items: center; gap: 8px; flex: none; }
-.help-close { width: 40px; height: 40px; border-radius: 10px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
-  background: transparent; color: var(--tchb-indigo-700); }
-.help-close:hover { background: var(--glass-hover); }
+.help-close { flex: none; }
 .help-pdfs { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 20px; border-bottom: 1px solid var(--border-default); background: var(--surface-subtle); }
 .help-pdf { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 6px 6px 6px 12px; border-radius: 12px; background: var(--surface-card);
   border: 1px solid var(--border-default); flex: 1 1 260px; }
@@ -556,7 +521,7 @@ textarea.ans { display: block; resize: none; overflow: hidden; min-height: 44px;
 .help-pdf b .chip { padding: 1px 8px; font-size: 10.5px; }
 .help-pdf span.about { display: block; font-size: 12px; color: var(--text-muted); }
 .help-pdf .acts { display: flex; gap: 6px; flex: none; }
-.help-pdf .btn[aria-busy='true'] { opacity: 0.6; cursor: progress; }
+.help-pdf .g-btn[aria-busy='true'] { opacity: 0.6; cursor: progress; }
 .help-main { flex: 1; min-height: 0; display: flex; }
 .help-nav { flex: none; width: 250px; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--border-default); background: var(--surface-subtle); }
 .help-nav button { display: flex; gap: 10px; align-items: baseline; text-align: left; border: none; background: transparent; cursor: pointer; padding: 8px 10px;
@@ -628,9 +593,9 @@ textarea.ans { display: block; resize: none; overflow: hidden; min-height: 44px;
   .prop-head h1.title { font-size: 24px; }
   /* the stats take their own row under the tabs, and hide once the tabs pin */
   .tabs-line { gap: 12px; }
-  .tabs-line .seg { flex: 1 1 100%; }
-  .tabs-line .seg button { flex: 1 1 auto; justify-content: center; padding: 9px 6px; font-size: 15px; }
-  .tabs-line .seg button .n { font-size: 12px; }
+  .tabs-line .g-tabs { flex: 1 1 100%; }
+  .tabs-line .g-tabs > button { flex: 1 1 auto; justify-content: center; padding: 0 6px; font-size: 15px; }
+  .tabs-line .g-tabs .n { font-size: 12px; }
   .stats .stat > b { font-size: 26px; }
   .stats .stat > span { font-size: 12px; }
   .stats .ring { width: 52px; height: 52px; } .stats .ring b { width: 41px; height: 41px; font-size: 12px; }
@@ -656,14 +621,14 @@ textarea.ans { display: block; resize: none; overflow: hidden; min-height: 44px;
   .q.n1 { margin-left: 16px; }
   .q.n2 { margin-left: 32px; }
   .q-text { font-size: 15px; }
-  textarea.ans, .escrow input { font-size: 16px; }
+  .glass textarea.ans[data-plain], .glass .escrow input.input { font-size: 16px; }
   .escrow { grid-template-columns: 1fr; }
-  .actions-row .btn { padding: 8px 10px; }
+  .actions-row .g-btn.g-sm { padding: 0 11px; }
   .actions-row .spacer { display: none; }
   .prop-nav .lbl { display: none; }
-  .prop-nav #nav-prev, .prop-nav #nav-next { padding: 8px 12px; }
+  .prop-nav #nav-prev, .prop-nav #nav-next { padding: 0 12px; }
   .menu, .menu.pop, .menu.acct, .menu.sync, .menu.jump { left: 8px !important; right: 8px !important; top: auto !important; bottom: 8px !important; width: auto; max-height: 70vh; }
-  .modal { padding: 20px; }
+  .modal, .modal.g-window { padding: 20px; }
   .toasts { bottom: 16px; }
 }
 
@@ -695,6 +660,9 @@ textarea.ans { display: block; resize: none; overflow: hidden; min-height: 44px;
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 </style>
+<!-- Glass controls (docs/GLASS-UI.md in the Team Hub): copied unchanged from the Hub's docs/app-kit, loaded after the app's styles -->
+<link rel="stylesheet" href="glass.css">
+<script src="glass.js" defer></script>
 </head>
 <body>
 
@@ -714,7 +682,7 @@ textarea.ans { display: block; resize: none; overflow: hidden; min-height: 44px;
     <div class="eyebrow">TC First Call</div>
     <h2>TC Checklist</h2>
     <p>Sign in with your Total Cash Home Buyers Google account.</p>
-    <button id="google-login-btn" class="btn primary" type="button">Sign In With Google</button>
+    <button id="google-login-btn" class="g-btn g-primary" type="button">Sign In With Google</button>
     <p id="auth-error" class="err" hidden></p>
   </div>
 </div>
@@ -749,11 +717,11 @@ textarea.ans { display: block; resize: none; overflow: hidden; min-height: 44px;
       <div id="draft-note" class="note gold" hidden>
         <svg class="i"><use href="#i-alert"/></svg>
         <span class="grow">This device has an unsaved checklist from before (started without an address).</span>
-        <button id="draft-use" class="btn outline sm" type="button">Start A Property With It</button>
+        <button id="draft-use" class="g-btn g-sm g-pill" type="button">Start A Property With It</button>
       </div>
       <!-- the tabs line: tabs on the left, the stats on the right; pins under the header when scrolled -->
       <div class="tabs-line" id="tabs-line">
-        <div class="seg" role="tablist" aria-label="Status">
+        <div class="g-tabs g-main" role="tablist" aria-label="Status">
           <button type="button" data-tab="open" aria-pressed="true">Open <span class="n" data-n="open">0</span></button>
           <button type="button" data-tab="closed" aria-pressed="false">Closed <span class="n" data-n="closed">0</span></button>
           <button type="button" data-tab="cancelled" aria-pressed="false">Cancelled <span class="n" data-n="cancelled">0</span></button>
@@ -767,20 +735,20 @@ textarea.ans { display: block; resize: none; overflow: hidden; min-height: 44px;
       <div class="toolbar">
         <label class="search"><svg class="i"><use href="#i-search"/></svg><span class="sr">Search properties</span>
           <input id="search" class="input" type="search" placeholder="Search Address, CRM Link Or Answers" autocomplete="off"></label>
-        <button id="new-btn" class="btn primary pill" type="button"><svg class="i"><use href="#i-plus"/></svg>New Property</button>
+        <button id="new-btn" class="g-btn g-primary g-pill" type="button"><svg class="i"><use href="#i-plus"/></svg>New Property</button>
       </div>
       <div id="prop-list" class="list"></div>
     </section>
 
     <!-- Checklist -->
-    <section id="view-check" class="list" hidden>
+    <section id="view-check" class="list glass" hidden>
       <div class="nav-row">
         <a class="link-btn" href="#/"><svg class="i sm"><use href="#i-back"/></svg>Back To Properties</a>
         <!-- move between properties without going back: the list you came from (same tab, search and order) -->
         <div class="prop-nav" id="prop-nav">
-          <button id="nav-prev" class="btn ghost sm" type="button" title="Previous property"><svg class="i sm"><use href="#i-back"/></svg><span class="lbl">Previous</span></button>
-          <button id="nav-jump" class="btn outline sm" type="button" aria-haspopup="true" title="Jump to another property"><span class="lbl">Jump To ·&nbsp;</span><span id="nav-pos"></span><svg class="i sm"><use href="#i-chev"/></svg></button>
-          <button id="nav-next" class="btn ghost sm" type="button" title="Next property"><span class="lbl">Next</span><svg class="i sm flip"><use href="#i-back"/></svg></button>
+          <button id="nav-prev" class="g-btn g-sm g-pill" type="button" title="Previous property"><svg class="i sm"><use href="#i-back"/></svg><span class="lbl">Previous</span></button>
+          <button id="nav-jump" class="g-btn g-sm g-pill" type="button" aria-haspopup="true" title="Jump to another property"><span class="lbl">Jump To ·&nbsp;</span><span id="nav-pos"></span><svg class="i sm"><use href="#i-chev"/></svg></button>
+          <button id="nav-next" class="g-btn g-sm g-pill" type="button" title="Next property"><span class="lbl">Next</span><svg class="i sm flip"><use href="#i-back"/></svg></button>
         </div>
       </div>
       <div class="card prop-head">
@@ -793,22 +761,22 @@ textarea.ans { display: block; resize: none; overflow: hidden; min-height: 44px;
         <div class="crm-row">
           <label class="field"><span>CRM Lead Link</span>
             <input id="crm-link" class="input" type="url" inputmode="url" placeholder="https://app.gohighlevel.com/..." autocomplete="off"></label>
-          <a id="crm-open" class="btn outline" target="_blank" rel="noopener" hidden><svg class="i sm"><use href="#i-ext"/></svg>Open In CRM</a>
+          <a id="crm-open" class="g-btn g-pill" target="_blank" rel="noopener" hidden><svg class="i sm"><use href="#i-ext"/></svg>Open In CRM</a>
         </div>
         <div class="overall"><div class="progress" id="p-progress"><i></i></div><b id="p-count"></b></div>
         <div class="actions-row">
-          <button id="status-btn" class="btn secondary sm" type="button" aria-haspopup="true"><span id="status-btn-text">Status</span><svg class="i sm"><use href="#i-chev"/></svg></button>
-          <button id="activity-btn" class="btn ghost sm" type="button"><svg class="i sm"><use href="#i-history"/></svg>Activity</button>
-          <button id="print-btn" class="btn ghost sm" type="button"><svg class="i sm"><use href="#i-print"/></svg>Print / PDF</button>
+          <button id="status-btn" class="g-btn g-indigo g-sm g-pill" type="button" aria-haspopup="true"><span id="status-btn-text">Status</span><svg class="i sm"><use href="#i-chev"/></svg></button>
+          <button id="activity-btn" class="g-btn g-sm g-pill" type="button"><svg class="i sm"><use href="#i-history"/></svg>Activity</button>
+          <button id="print-btn" class="g-btn g-sm g-pill" type="button"><svg class="i sm"><use href="#i-print"/></svg>Print / PDF</button>
           <span class="spacer"></span>
-          <button id="expand-btn" class="btn ghost sm" type="button"><svg class="i sm"><use href="#i-expand"/></svg>Expand All</button>
-          <button id="collapse-btn" class="btn ghost sm" type="button"><svg class="i sm"><use href="#i-collapse"/></svg>Collapse All</button>
-          <button id="delete-btn" class="btn ghost sm danger" type="button"><svg class="i sm"><use href="#i-trash"/></svg>Delete</button>
+          <button id="expand-btn" class="g-btn g-sm g-pill" type="button"><svg class="i sm"><use href="#i-expand"/></svg>Expand All</button>
+          <button id="collapse-btn" class="g-btn g-sm g-pill" type="button"><svg class="i sm"><use href="#i-collapse"/></svg>Collapse All</button>
+          <button id="delete-btn" class="g-btn g-sm g-pill g-danger" type="button"><svg class="i sm"><use href="#i-trash"/></svg>Delete</button>
         </div>
       </div>
       <div id="locked-note" class="note" hidden>
         <svg class="i"><use href="#i-lock"/></svg><span class="grow" id="locked-text"></span>
-        <button id="reopen-btn" class="btn outline sm" type="button">Reopen</button>
+        <button id="reopen-btn" class="g-btn g-sm g-pill" type="button">Reopen</button>
       </div>
       <div id="sections" class="list"></div>
     </section>
@@ -1108,7 +1076,8 @@ function closeMenu() { if (openMenuEl) { openMenuEl.scrim.remove(); openMenuEl.m
 function openMenu(anchor, html, cls = '') {
   closeMenu();
   const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.onclick = closeMenu;
-  const menu = document.createElement('div'); menu.className = 'menu ' + cls; menu.setAttribute('role', 'menu'); menu.innerHTML = html;
+  const menu = document.createElement('div'); menu.className = 'menu g-pop glass ' + cls; menu.setAttribute('role', 'menu'); menu.innerHTML = html;
+  menu.querySelectorAll(':scope > button, :scope > a').forEach(b => b.classList.add('g-item'));
   document.body.append(scrim, menu);
   const r = anchor.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
   // line up with the button's left edge, or its right edge when that would run off the screen
@@ -1117,21 +1086,36 @@ function openMenu(anchor, html, cls = '') {
   let top = r.bottom + 8; if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 8);
   menu.style.left = left + 'px'; menu.style.top = top + 'px';
   openMenuEl = { scrim, menu };
-  const keys = e => { if (e.key === 'Escape') { closeMenu(); document.removeEventListener('keydown', keys); } };
-  document.addEventListener('keydown', keys);
+  // Escape closes it; arrows, Home, End and a first letter move through its items (the glass standard)
+  const keys = e => {
+    if (!menu.isConnected) return document.removeEventListener('keydown', keys);
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); closeMenu(); document.removeEventListener('keydown', keys); anchor.focus({ preventScroll: true }); return; }
+    const items = [...menu.querySelectorAll('.g-item')].filter(b => !b.hidden && !b.disabled), i = items.indexOf(document.activeElement);
+    if (!items.length) return;
+    const go = n => { e.preventDefault(); items[(n + items.length) % items.length].focus(); };
+    if (e.key === 'ArrowDown') return go(i + 1);
+    if (e.key === 'ArrowUp') return go(i < 0 ? items.length - 1 : i - 1);
+    if (e.key === 'Home' && i >= 0) return go(0);
+    if (e.key === 'End' && i >= 0) return go(items.length - 1);
+    if (e.key.length === 1 && /\S/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !(document.activeElement && document.activeElement.matches('input, textarea'))) {
+      const k = e.key.toLowerCase(), n = items.length;
+      for (let j = 1; j <= n; j++) { const b = items[(i + j + n) % n]; if (b.textContent.trim().toLowerCase().startsWith(k)) { e.preventDefault(); return b.focus(); } }
+    }
+  };
+  document.addEventListener('keydown', keys, true);
   return menu;
 }
 // A hub modal. requireText: the person must type that word to confirm.
 function modal({ title, body = '', confirm = 'Confirm', danger = false, requireText = '', input = null, extra = '', cancel = 'Cancel' }) {
   return new Promise(resolve => {
-    const scrim = document.createElement('div'); scrim.className = 'modal-scrim';
-    scrim.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    const scrim = document.createElement('div'); scrim.className = 'modal-scrim g-backdrop glass';
+    scrim.innerHTML = `<div class="modal g-window" role="dialog" aria-modal="true" aria-label="${esc(title)}">
       <h2>${esc(title)}</h2>${body}
       ${input ? `<label class="field"><span>${esc(input.label)}</span><input class="input" data-m-input type="${input.type === 'password' ? 'password' : 'text'}" autocomplete="${input.type === 'password' ? 'new-password' : 'off'}" placeholder="${esc(input.placeholder || '')}"></label>` : ''}
       ${requireText ? `<label class="field"><span>Type ${esc(requireText)} To Confirm</span><input class="input" data-m-input autocomplete="off" autocapitalize="characters"></label>` : ''}
-      ${extra}<p class="err" data-m-err hidden></p>
-      <div class="actions">${cancel ? `<button class="btn ghost" type="button" data-m-cancel>${esc(cancel)}</button>` : ''}
-      <button class="btn ${danger ? 'primary' : 'secondary'}" type="button" data-m-ok>${esc(confirm)}</button></div></div>`;
+      ${extra}<p class="g-error" role="alert" data-m-err hidden></p>
+      <div class="actions">${cancel ? `<button class="g-btn" type="button" data-m-cancel>${esc(cancel)}</button>` : ''}
+      <button class="g-btn ${danger ? 'g-primary' : 'g-indigo'}" type="button" data-m-ok>${esc(confirm)}</button></div></div>`;
     document.body.appendChild(scrim);
     const ok = scrim.querySelector('[data-m-ok]'), inp = scrim.querySelector('[data-m-input]'), err = scrim.querySelector('[data-m-err]');
     const done = v => { scrim.remove(); document.removeEventListener('keydown', keys); resolve(v); };
@@ -1139,7 +1123,7 @@ function modal({ title, body = '', confirm = 'Confirm', danger = false, requireT
     const submit = async () => {
       if (ok.disabled) return;
       if (input && input.validate) { ok.disabled = true; let msg; try { msg = await input.validate(inp.value, scrim); } finally { ok.disabled = false; }
-        if (msg) { err.textContent = msg; err.hidden = false; if (input.type === 'password') { inp.select(); } return; } }
+        if (msg) { err.textContent = msg; err.hidden = false; inp.classList.add('g-invalid'); inp.setAttribute('aria-invalid', 'true'); if (input.type === 'password') { inp.select(); } return; } }
       done(input ? { value: inp.value, root: scrim } : true);
     };
     const keys = e => { if (e.key === 'Escape') done(false); if (e.key === 'Enter' && (inp ? document.activeElement === inp : true)) submit(); };
@@ -1147,7 +1131,9 @@ function modal({ title, body = '', confirm = 'Confirm', danger = false, requireT
     scrim.addEventListener('click', e => { if (e.target === scrim) done(false); });
     if (cancel) scrim.querySelector('[data-m-cancel]').onclick = () => done(false);
     ok.onclick = submit;
-    if (inp) { inp.addEventListener('input', () => { err.hidden = true; check(); }); check(); setTimeout(() => inp.focus(), 30); }
+    if (inp) { inp.addEventListener('input', () => { err.hidden = true; inp.classList.remove('g-invalid'); inp.removeAttribute('aria-invalid'); check(); }); check(); setTimeout(() => inp.focus(), 30); }
+    // a question that removes something starts on Cancel
+    else if (danger && cancel) setTimeout(() => scrim.querySelector('[data-m-cancel]').focus(), 30);
     if (input && input.onReady) input.onReady(scrim);
   });
 }
@@ -1237,8 +1223,8 @@ function fillSync(m) {
   m.innerHTML = `<div class="sync-head"><span class="dot${live ? ' live-dot' : ''}" style="background:${dot}"></span><b>${esc(ui[1])}</b></div>
     <p>${esc(saveState === 'refused' && saveDetail ? saveDetail : ui[2])}</p>
     <p class="saved">${lastSaved ? 'Last saved ' + esc(etDate(lastSaved) + ' ' + ET12s.format(new Date(lastSaved)) + ' ' + etZone(lastSaved)) : 'Nothing changed since you opened TC Checklist.'}</p>
-    ${saveState === 'error' ? '<button class="btn secondary sm" type="button" data-sync-retry>Retry Now</button>' : ''}
-    ${saveState === 'refused' ? '<button class="btn outline sm" type="button" data-sync-ok>OK</button>' : ''}`;
+    ${saveState === 'error' ? '<button class="g-btn g-indigo g-sm" type="button" data-sync-retry>Retry Now</button>' : ''}
+    ${saveState === 'refused' ? '<button class="g-btn g-sm" type="button" data-sync-ok>OK</button>' : ''}`;
   const r = m.querySelector('[data-sync-retry]'), ok = m.querySelector('[data-sync-ok]');
   if (r) r.onclick = () => { closeMenu(); retryDelay = 2000; flushNow(); };
   if (ok) ok.onclick = () => { closeMenu(); setSave('idle'); };
@@ -1324,7 +1310,7 @@ function renderAvatar() {
 const isPhone = () => window.matchMedia('(max-width: 639px)').matches;
 $('avatar-btn').onclick = e => {
   const em = currentUser.email, phone = isPhone(), anchor = e.currentTarget;
-  const m = openMenu(anchor, (phone ? `<div class="seg theme-words" role="group" aria-label="Theme">
+  const m = openMenu(anchor, (phone ? `<div class="g-tabs g-main theme-words" role="group" aria-label="Theme">
       <button type="button" data-theme-btn="light">${icon('sun', 'sm')}Light</button><button type="button" data-theme-btn="dark">${icon('moon', 'sm')}Dark</button></div>` : '')
     + `<div class="row">${avatarHtml(em, '')}<div class="who"><b>${esc(nameOf(em))}</b><span>${esc(em)}</span><span class="type">${esc(typeLine(em))}</span></div></div><hr>
     <button type="button" data-mysettings>${icon('settings', 'sm')}My Settings</button>
@@ -1384,7 +1370,7 @@ function teamBody() {
     return `<div class="tm-row">
       <div class="tm-who"><span class="tm-av">${esc(initials(n))}${ph ? `<img src="${esc(ph)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
         <div class="tm-id"><span class="tm-name">${esc(n)}</span><span class="tm-mail">${esc(k)}</span>
-        ${asOk(k) ? `<button type="button" class="tm-login" data-as="${esc(k)}" title="Sign in as this person to see and work in TC Checklist from their view">${LOGIN_SVG}<span>Login As User</span></button>` : ''}</div></div>
+        ${asOk(k) ? `<button type="button" class="tm-login g-btn g-sm g-pill" data-as="${esc(k)}" title="Sign in as this person to see and work in TC Checklist from their view">${LOGIN_SVG}<span>Login As User</span></button>` : ''}</div></div>
       ${pick('Role', ROLE_LABEL[roleOf(k)])}
       ${isBoss(k) ? '' : `${pick('Main department', deptOf(k) || 'No Dept')}
         <span class="tm-sees" role="group" aria-label="Departments they see in Team" title="Departments they see in Team"><span>Sees</span>${HUB_DEPTS.map(d => `<span class="tm-chip${(p.sees || []).includes(d) ? ' on' : ''}">${d}</span>`).join('')}</span>
@@ -1396,8 +1382,8 @@ function teamBody() {
 function teamFoot() {
   const remy = currentUser.email.toLowerCase() === ADMIN && !impBy;
   return (remy ? `<span class="tm-last">${teamSaved && teamSaved.at ? 'Last refreshed ' + esc(whenEt(teamSaved.at)) + ' by ' + esc(teamSaved.by || 'Universal Team Hub') : 'Not refreshed yet'}</span>` : '')
-    + '<button type="button" class="tm-close" data-tm-close>Close</button>'
-    + (remy ? '<button type="button" class="tm-refresh" data-tm-refresh>Refresh From Hub</button>' : '');
+    + '<button type="button" class="tm-close g-btn g-sm" data-tm-close>Close</button>'
+    + (remy ? '<button type="button" class="tm-refresh g-btn g-primary g-sm" data-tm-refresh>Refresh From Hub</button>' : '');
 }
 function wireTeam() {
   const wrap = teamDialog; if (!wrap) return;
@@ -1428,9 +1414,9 @@ function refreshTeamDialog() {
 function openTeam() {
   if (teamDialog) teamDialog.close();
   const wrap = document.createElement('div'); wrap.className = 'tm-wrap';
-  wrap.innerHTML = `<div class="tm-scrim"></div><div class="tm tm-dialog" role="dialog" aria-modal="true" aria-label="Team Members">
+  wrap.innerHTML = `<div class="tm-scrim g-backdrop"></div><div class="tm tm-dialog g-window" role="dialog" aria-modal="true" aria-label="Team Members">
     <div class="tm-head"><div><h2>Team Members</h2><p>Roles, main department, the departments each person sees in Team and the department toggle.</p></div>
-      <button type="button" class="tm-x" data-tm-close title="Close" aria-label="Close">${X_SVG}</button></div>
+      <button type="button" class="tm-x g-btn g-icon g-sm" data-tm-close title="Close" aria-label="Close">${X_SVG}</button></div>
     <div class="tm-body"></div><div class="tm-foot"></div></div>`;
   document.body.appendChild(wrap);
   const keys = e => { if (e.key === 'Escape' && !document.querySelector('.modal-scrim')) wrap.close(); };
@@ -1563,17 +1549,17 @@ function spy(root) {
 }
 function openHelp() {
   const em = currentUser.email, role = powerOf(em);
-  const scrim = document.createElement('div'); scrim.className = 'modal-scrim help-scrim';
+  const scrim = document.createElement('div'); scrim.className = 'modal-scrim help-scrim g-backdrop';
   scrim.innerHTML = `<div class="help-panel" role="dialog" aria-modal="true" aria-label="Help">
     <div class="help-head"><div><div class="eyebrow-row"><span class="eyebrow">Help</span><span class="chip">${esc(typeLine(em))}</span></div>
       <h2 data-help-title>${role === 'manager' ? 'Manager Guide' : role === 'lead' ? 'Team Leader Guide' : 'Team Guide'}</h2>
       <p class="hint">The guide for your role. Pick a section, or scroll.</p></div>
-      <div class="help-acts"><button class="help-close" type="button" aria-label="Close" data-close>${icon('x')}</button></div></div>
+      <div class="help-acts"><button class="help-close g-btn g-icon g-sm" type="button" aria-label="Close" title="Close" data-close>${icon('x')}</button></div></div>
     <div class="help-pdfs">${pdfKinds(role).map(k => `<div class="help-pdf${k === role ? ' mine' : ''}" data-pdf="${k}">${icon('book')}
       <div class="grow"><b>${esc(HELP_PDFS[k].name)}${k === role ? '<span class="chip">Yours</span>' : ''}</b>
         <span class="about">${esc(k === role || k === 'member' ? HELP_PDFS[k].about : 'Without passwords.')}</span></div>
-      <div class="acts"><button class="btn secondary sm" type="button" data-pdf-open="${k}" title="Open the PDF in a new tab">${icon('ext', 'sm')}Open</button>
-        <button class="btn outline sm" type="button" data-pdf-dl="${k}" title="Download the PDF">${icon('download', 'sm')}Download</button></div></div>`).join('')}</div>
+      <div class="acts"><button class="g-btn g-indigo g-sm" type="button" data-pdf-open="${k}" title="Open the PDF in a new tab">${icon('ext', 'sm')}Open</button>
+        <button class="g-btn g-sm g-pill" type="button" data-pdf-dl="${k}" title="Download the PDF">${icon('download', 'sm')}Download</button></div></div>`).join('')}</div>
     <div class="help-main"><nav class="help-nav" data-help-nav aria-label="Contents"></nav>
       <div class="help-body hg" data-help-body tabindex="0"><p class="hg-note">Loading the guide…</p></div></div></div>`;
   const close = () => { scrim.remove(); document.removeEventListener('keydown', keys); };
@@ -1688,7 +1674,7 @@ $('nav-next').onclick = () => { const ids = navList(), i = ids.indexOf(openId); 
 $('nav-jump').onclick = e => {
   const ids = navList();
   const item = id => { const d = records[id], n = doneCount(d), tot = totalOf(d), pct = Math.round(n / tot * 100);
-    return `<button type="button" data-jump="${esc(id)}"${id === openId ? ' aria-current="true"' : ''}><span class="ring${n === tot ? ' full' : ''}" style="--p:${pct}" aria-hidden="true"><b>${pct}%</b></span><span class="addr">${esc(d.address)}</span>${tagHtml(statusOf(d))}</button>`; };
+    return `<button type="button" class="g-item" data-jump="${esc(id)}"${id === openId ? ' aria-current="true"' : ''}><span class="ring${n === tot ? ' full' : ''}" style="--p:${pct}" aria-hidden="true"><b>${pct}%</b></span><span class="addr">${esc(d.address)}</span>${tagHtml(statusOf(d))}</button>`; };
   const m = openMenu(e.currentTarget, `<input class="input" type="search" data-jump-q placeholder="Search these ${ids.length} properties" autocomplete="off">
     <div class="jump-list">${ids.map(item).join('') || '<div class="muted">No Properties</div>'}</div>`, 'jump');
   const q = m.querySelector('[data-jump-q]');
@@ -1724,7 +1710,7 @@ function renderHome() {
       <div class="grow"><div class="prop-title">${esc(d.address)}</div>
         <div class="tag-row">${tagHtml(statusOf(d))}<span class="meta">${esc(updatedLine(d))}</span></div>
         <div class="prog-row"><div class="progress${n === tot ? ' full' : ''}"><i style="width:${pct}%"></i></div><span>${n} of ${tot} Answered</span></div>${snippet}</div>
-      ${isWebLink(d.crmLink) ? `<div class="side"><a class="btn outline sm" href="${esc(d.crmLink.trim())}" target="_blank" rel="noopener" data-crm>${icon('ext', 'sm')}Open In CRM</a></div>` : ''}
+      ${isWebLink(d.crmLink) ? `<div class="side"><a class="g-btn g-sm g-pill" href="${esc(d.crmLink.trim())}" target="_blank" rel="noopener" data-crm>${icon('ext', 'sm')}Open In CRM</a></div>` : ''}
     </div>`;
   }).join('');
   $('draft-note').hidden = !store.get('tchb_unsaved_draft');
@@ -1744,7 +1730,7 @@ async function newProperty(useDraftDefault = false) {
     input: { label: 'Property Address', placeholder: 'e.g. 123 Main St, Miami FL 33101',
       validate: v => !v.trim() ? 'Type the property address.' : '',
       onReady: root => { const sw = root.querySelector('[data-draft]'); if (sw) sw.onclick = () => { useDraft = !useDraft; sw.setAttribute('aria-checked', String(useDraft)); }; } },
-    extra: draft ? `<div class="switch-row"><button type="button" class="switch" role="switch" aria-checked="${useDraft}" data-draft aria-label="Use unsaved draft"></button><span>Fill it with the unsaved checklist from this device</span></div>` : '' });
+    extra: draft ? `<div class="switch-row"><button type="button" class="g-switch" role="switch" aria-checked="${useDraft}" data-draft aria-label="Use unsaved draft"></button><span>Fill it with the unsaved checklist from this device</span></div>` : '' });
   if (!res) return;
   const address = res.value.trim(), id = safeId(address);
   if (records[id]) { toast('That Property Already Exists – Opened It'); return goTo(id); }
@@ -1776,7 +1762,7 @@ function buildSections() {
     ${s.qs.map(q => `<div class="q n${q.nest}" data-q="${q.chk}">
       <span class="mark" data-mark="${q.chk}" role="img" aria-label="Open">${icon('check')}</span>
       <div class="q-main"><div class="q-text">${esc(q.text)}</div>
-        <div class="ans-wrap"><textarea class="input ans" rows="1" data-ans="${q.ans}" placeholder="Add answer/notes or paste a link..." aria-label="Answer: ${esc(q.text)}"></textarea>
+        <div class="ans-wrap"><textarea class="input ans" data-plain rows="1" data-ans="${q.ans}" placeholder="Add answer/notes or paste a link..." aria-label="Answer: ${esc(q.text)}"></textarea>
           <a class="ans-link" data-link="${q.ans}" target="_blank" rel="noopener" title="Open link in new tab" hidden>${icon('ext', 'sm')}</a></div>
         ${q.escrow ? `<div class="escrow">${q.escrow.map(x => `<label><span>${esc(x.label)}</span><input class="input" type="text" data-ans="${x.ans}" placeholder="Amount..." aria-label="${esc(x.label)} amount"></label>`).join('')}</div>` : ''}
       </div></div>`).join('')}</div></div>`).join('');
