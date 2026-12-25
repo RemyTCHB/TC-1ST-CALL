@@ -72,7 +72,30 @@ for (const theme of ['light', 'dark']) for (const width of [1360, 820, 390]) {
   await page.click('[data-m-ok]'); await page.waitForSelector('.modal .g-error:not([hidden])'); await page.waitForTimeout(300); await shot(page, `delete-error-${tag}`);
   await page.click('[data-m-cancel]');
   await page.click('#nav-jump'); await page.waitForSelector('.menu.jump'); await page.waitForTimeout(300); await shot(page, `jump-list-${tag}`); await page.keyboard.press('Escape');
+  await page.click('a.link-btn'); await page.waitForSelector('#view-home:not([hidden])'); await page.waitForTimeout(300); await shot(page, `properties-${tag}`);
+  await page.click('#avatar-btn'); await page.waitForSelector('.menu.acct'); await page.waitForTimeout(250); await shot(page, `photo-menu-${tag}`);
+  await page.click('[data-team]'); await page.waitForSelector('.tm.g-window'); await page.waitForTimeout(300); await shot(page, `team-members-${tag}`);
+  await page.keyboard.press('Escape'); await page.waitForSelector('.tm', { state: 'detached' });
+  await page.click('#avatar-btn'); await page.click('[data-help]'); await page.waitForSelector('.help-panel'); await page.waitForTimeout(600); await shot(page, `help-${tag}`);
+  await page.keyboard.press('Escape'); await page.waitForSelector('.help-panel', { state: 'detached' });
+  await page.click('#new-btn'); await page.waitForSelector('.modal [data-m-input]'); await page.waitForTimeout(300); await shot(page, `new-property-${tag}`); await page.keyboard.press('Escape');
+  const r2 = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: window.innerWidth }));
+  if (r2.sw > r2.w) { bad++; console.log(`  FAIL  ${tag} (Properties): page is ${r2.sw}px wide in a ${r2.w}px window`); }
   await context.close();
+  if (width !== 820) {
+    const c = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, colorScheme: theme, deviceScaleFactor: 2, serviceWorkers: 'block' });
+    await c.route('**/*', route => {
+      const u = new URL(route.request().url());
+      if (['localhost', '127.0.0.1'].includes(u.hostname)) return route.continue();
+      if (u.hostname === 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/12.15.0/'))
+        return route.fulfill({ status: 200, contentType: 'text/javascript', body: readFileSync(join(HERE, 'node_modules/firebase', u.pathname.split('/').pop())) });
+      if (u.hostname.startsWith('fonts.')) return route.continue();
+      return route.abort();
+    });
+    await c.addInitScript(t => { try { localStorage.setItem('tchb-checklist-theme', t); } catch (e) {} }, theme);
+    const g = await c.newPage(); await g.goto('http://localhost:5173/?emulator#/'); await g.waitForSelector('#gate:not([hidden])'); await g.waitForTimeout(500);
+    await shot(g, `sign-in-${tag}`); await c.close();
+  }
 }
 await browser.close(); await env.cleanup();
 console.log(`${n} glass screenshots in tests/out/glass, ${bad} with sideways scrolling`);

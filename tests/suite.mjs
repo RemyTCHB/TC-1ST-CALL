@@ -516,6 +516,29 @@ await (async () => {
     assert.ok(!(await p.evaluate(() => document.querySelector('[data-m-input]').classList.contains('g-invalid'))));
     await p.click('[data-m-cancel]'); assert.ok(await read(id), 'nothing deleted');
   });
+  await check('the Properties page: glass tabs (Open chosen), glass search, the one red button is New Property', async () => {
+    await p.click('a.link-btn'); await p.waitForSelector('#view-home:not([hidden])');
+    assert.ok(await p.evaluate(() => document.documentElement.classList.contains('glass')));
+    assert.ok(await p.evaluate(() => document.querySelector('.tabs-line [role="tablist"]').matches('.g-tabs.g-main')));
+    assert.equal(await p.getAttribute('[data-tab="open"]', 'aria-pressed'), 'true');
+    assert.equal(await p.evaluate(() => getComputedStyle(document.getElementById('search')).paddingLeft), '42px', 'the search box keeps room for its icon');
+    assert.deepEqual(await p.$$eval('#view-home .g-primary', b => b.map(x => x.id)), ['new-btn']);
+    assert.equal(await p.evaluate(() => document.querySelectorAll('.btn, .switch').length), 0, 'no old buttons or switches left');
+  });
+  await check('Team Members and Help open as glass windows; Escape closes each', async () => {
+    await p.click('#avatar-btn'); await p.waitForSelector('.menu.acct .g-item'); await p.click('[data-team]'); await p.waitForSelector('.tm.g-window');
+    assert.ok(await p.evaluate(() => document.querySelector('.tm-scrim').classList.contains('g-backdrop')));
+    assert.ok(await p.evaluate(() => document.querySelector('.tm-x').matches('.g-btn.g-icon')));
+    await p.keyboard.press('Escape'); await p.waitForSelector('.tm', { state: 'detached' });
+    await p.click('#avatar-btn'); await p.click('[data-help]'); await p.waitForSelector('.help-panel');
+    assert.ok(await p.evaluate(() => document.querySelector('.help-close').matches('.g-btn.g-icon')));
+    assert.ok(await p.evaluate(() => getComputedStyle(document.querySelector('.help-panel')).backdropFilter.includes('blur')));
+    await p.keyboard.press('Escape'); await p.waitForSelector('.help-panel', { state: 'detached' });
+  });
+  await check('no browser-default controls: no select, checkbox, radio, alert, confirm or prompt in the app', () => {
+    const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+    for (const re of [/<select/, /type="checkbox"/, /type="radio"/, /\balert\(/, /[^.\w]confirm\(/, /\bprompt\(/]) assert.doesNotMatch(html, re);
+  });
   await check('no console errors with the glass controls', () => { const errs = G.errors.filter(e => !/ERR_FAILED|net::|Failed to load resource/.test(e)); assert.deepEqual(errs, []); });
   await G.context.close();
 })();
