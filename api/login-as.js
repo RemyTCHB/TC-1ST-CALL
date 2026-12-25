@@ -3,8 +3,10 @@
 // The same as the Team Hub's /api/hub/login-as. Only Remy, never from a borrowed sign-in. The person is signed in with a
 // one-time Firebase sign-in marked imp: Remy's email, so Remy sees and changes exactly what they can; the page saves
 // updatedVia: Remy's email next to updatedBy while he's viewing as them. Logs no names or emails.
+// Since 2026-12-14 the hub's Admins may too, for Team Leaders and Members only (as in the hub); who's an Admin, Manager
+// or Team Leader is asked from the hub each time. If the hub can't be asked, only Remy can.
 const { admin } = require('./_lib/admin');
-const { jsonBody, send } = require('./_lib/hub');
+const { jsonBody, send, hubTeam } = require('./_lib/hub');
 
 const ADMIN = 'systems@totalchb.com';
 // Someone whose sign-in email changed: if they haven't signed in with the new one yet, open their old account.
@@ -21,11 +23,14 @@ module.exports = async function handler(req, res) {
   let body; try { body = await jsonBody(req) || {}; } catch (e) { return send(res, 400, { error: 'Not JSON.' }); }
   const email = lower(claims.email);
 
-  // Back To Remy: only a sign-in Remy started (it carries imp: his email) can take him back to his own account.
+  const team = body.back === true && lower(claims.imp) === ADMIN ? [] : (await hubTeam().catch(() => null)) || [];
+  const roleIn = e => (team.find(p => p.email === e) || {}).role || 'member';
+  // Back To: only a sign-in Remy or an Admin started (it carries imp: their email) takes them back to their own account.
   if (body.back === true) {
-    if (lower(claims.imp) !== ADMIN) return send(res, 403, { error: 'Not a Login As session.' });
+    const imp = lower(claims.imp);
+    if (imp !== ADMIN && !(imp && roleIn(imp) === 'admin')) return send(res, 403, { error: 'Not a Login As session.' });
     try {
-      const remy = await app.auth().getUserByEmail(ADMIN);
+      const remy = await app.auth().getUserByEmail(imp);
       const token = await app.auth().createCustomToken(remy.uid);
       console.log('tc login-as: back');
       return send(res, 200, { token });
@@ -35,9 +40,11 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  if (claims.email_verified !== true || email !== ADMIN || claims.imp) return send(res, 403, { error: 'Only Remy can do this.' });
+  const isRemy = email === ADMIN, isAdmin = !isRemy && roleIn(email) === 'admin';
+  if (claims.email_verified !== true || (!isRemy && !isAdmin) || claims.imp) return send(res, 403, { error: 'Only Remy and Admins can do this.' });
   const target = lower(body.email);
-  if (!/^[^@\s/]+@totalchb\.com$/.test(target) || target === ADMIN) return send(res, 400, { error: 'Which team member?' });
+  if (!/^[^@\s/]+@totalchb\.com$/.test(target) || target === ADMIN || target === email) return send(res, 400, { error: 'Which team member?' });
+  if (isAdmin && ['manager', 'admin'].includes(roleIn(target))) return send(res, 403, { error: 'Admins can log in as Team Leaders and Members only.' });
   try {
     let user = null;
     for (const e of [target, ...(FORMER_LOGINS[target] || [])]) {

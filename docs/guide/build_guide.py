@@ -681,14 +681,14 @@ def story() -> list:
         s += [table(["Topic", "How it works"], [
             ["Who can use it", "Anyone with an @totalchb.com Google account. Access ends when the account is closed. The "
                                "database itself only lets verified @totalchb.com accounts in."],
-            ["Login As User (Remy only)", "Like the Team Hub: photo menu → <b>Team Members</b> → <b>Login As User</b> on a person to see and "
-                                          "work in TC Checklist exactly as they do. An amber bar shows it; <b>Back To Remy</b> "
+            ["Login As User (Remy and Admins)", "Like the Team Hub: photo menu → <b>Team Members</b> → <b>Login As User</b> on a person to see and "
+                                          "work in TC Checklist exactly as they do (Remy: anyone; the hub's Admins: Team Leaders "
+                                          "and Members). An amber bar shows it; <b>Back To</b> <i>your first name</i> "
                                           "returns. Changes are saved as them, noted \"via Remy\". Needs the Vercel setting "
                                           "<b>TC_FIREBASE_SERVICE_ACCOUNT</b>; the person must have signed in to TC Checklist once."],
-            ["Names", "Names and photos come from the Universal Team Hub's team directory. Which departments come over is "
-                      "the Vercel setting <b>HUB_TEAM_DEPTS</b> on the TC Checklist project (default <b>TC,DISPO</b>; "
-                      "Managers always come over). Change it, then redeploy. Anyone not included shows a name built "
-                      "from their email."],
+            ["Names", "Names, roles and photos come from the Universal Team Hub's Team Members: the whole team, shown "
+                      "read-only in Team Members here. Change people in the hub; the hub tells TC Checklist as soon as "
+                      "they're saved (nothing refreshes on a timer). Anyone not on the hub's team shows a name built from their email."],
             ["The connection", "TC Checklist signs its requests to the hub with its own secret "
                                "(<b>HUB_SYNC_SECRET</b> here, <b>TC_CHECKLIST_SYNC_SECRET</b> in the hub). It can only "
                                "read the team list."],

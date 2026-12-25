@@ -40,11 +40,19 @@ function sign(secret, body, ts = Math.floor(Date.now() / 1000)) {
   return { 'X-Hub-Timestamp': String(ts), 'X-Hub-Signature': 'sha256=' + crypto.createHmac('sha256', secret).update(ts + '.' + body).digest('hex') };
 }
 
-/** Only what this app uses: name, email, photo, and the hub role and department (which guides Help shows). */
-const ROLES = ['manager', 'lead', 'member'];
+/** Only what this app uses: name, email, photo, and the hub role, department, the departments the person sees and
+ *  Dept View (Team Members shows them as the hub does; the role picks the guide Help shows). Admin (owner 2026-12-14) is
+ *  the hub's role with a Manager's powers, without MGMT tasks. */
+const ROLES = ['manager', 'admin', 'lead', 'member'];
 const slim = people => (Array.isArray(people) ? people : []).filter(p => p && p.email)
   .map(p => ({ name: String(p.name || '').trim(), email: String(p.email).toLowerCase(), photo: String(p.photo || ''),
-    role: ROLES.includes(p.role) ? p.role : 'member', dept: String(p.dept || '').toUpperCase() }));
+    role: ROLES.includes(p.role) ? p.role : 'member', dept: String(p.dept || '').toUpperCase(),
+    sees: Array.isArray(p.sees) ? p.sees.filter(d => typeof d === 'string').map(d => d.toUpperCase()) : [], deptView: p.deptView === true }));
+/** The hub's whole team (POST /api/title-agent/team with { all: true }), slimmed; null when the hub can't be asked. */
+async function hubTeam(fetchImpl = fetch) {
+  const r = await hubPost('/api/title-agent/team', { all: true }, fetchImpl);
+  return r.status === 200 ? slim(r.body.people) : null;
+}
 
 /** A signed POST to the Universal Team Hub (HUB_URL, default https://hub.totalchb.com) with TC Checklist's own secret.
  *  Returns { status, body }; 503 when the connection isn't set up. */
@@ -55,6 +63,21 @@ async function hubPost(path, obj, fetchImpl = fetch) {
   const r = await fetchImpl(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...sign(secret, body) }, body });
   let b = {}; try { b = await r.json(); } catch (e) { b = {}; }
   return { status: r.status, body: b && typeof b === 'object' ? b : {} };
+}
+
+/** A request the hub signed (its Team Members changed): the raw body, read exactly as the hub's own endpoints read
+ *  theirs, checked against HUB_SYNC_SECRET (HMAC-SHA256 of "<unix seconds>.<raw body>", at most 5 minutes old).
+ *  Returns the raw body, or throws. */
+async function verifySigned(req, secret, nowSec = Math.floor(Date.now() / 1000)) {
+  let raw;
+  if (typeof req.body === 'string') raw = req.body;
+  else if (Buffer.isBuffer(req.body)) raw = req.body.toString('utf8');
+  else { const chunks = []; for await (const c of req) chunks.push(c); raw = Buffer.concat(chunks).toString('utf8'); }
+  const ts = Number(req.headers['x-hub-timestamp']), got = Buffer.from(String(req.headers['x-hub-signature'] || ''));
+  if (!secret || !ts || Math.abs(nowSec - ts) > 300) throw new Error('stale');
+  const want = Buffer.from(sign(secret, raw, ts)['X-Hub-Signature']);
+  if (want.length !== got.length || !crypto.timingSafeEqual(want, got)) throw new Error('bad signature');
+  return raw;
 }
 
 /** The request's JSON body, however Vercel hands it over. */
@@ -70,4 +93,4 @@ const send = (res, code, body) => {
   res.end(JSON.stringify(body));
 };
 
-module.exports = { verifyIdToken, sign, slim, hubPost, jsonBody, send, PROJECT_ID };
+module.exports = { verifyIdToken, sign, slim, hubPost, hubTeam, verifySigned, jsonBody, send, PROJECT_ID };
